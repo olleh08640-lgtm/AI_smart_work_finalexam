@@ -1413,6 +1413,12 @@
       transform: scale(1) translateY(0);
     }
 
+    .notice-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(24, 59, 86, 0.09);
+      border-color: rgba(24, 59, 86, 0.22) !important;
+    }
+
     .modal-header {
       padding: 36px 40px 24px;
       border-bottom: 1px solid var(--border);
@@ -2300,6 +2306,12 @@
               <div class="cat-ov-desc">수업 과제·발표·학술 자료</div>
               <div class="cat-ov-count" id="cnt-ac">0개</div>
             </div>
+            <div class="cat-overview-card" data-cat="VIDEO" onclick="setCatFromCard(this)">
+              <div class="cat-ov-icon">🎬</div>
+              <div class="cat-ov-name">동영상 (VIDEO)</div>
+              <div class="cat-ov-desc">모션 이펙트·HTML 플레이어·MP4</div>
+              <div class="cat-ov-count" id="cnt-video">0개</div>
+            </div>
           </div>
 
           <!-- Filters (search + sort) -->
@@ -2315,12 +2327,39 @@
               <button class="filter-btn" data-cat="AI_SMART_WORK"         onclick="setCat(this)">AI Smart Work</button>
               <button class="filter-btn" data-cat="FOOD_NUTRITION"        onclick="setCat(this)">Food &amp; Nutrition</button>
               <button class="filter-btn" data-cat="ACADEMIC_WORK"         onclick="setCat(this)">Academic Work</button>
+              <button class="filter-btn" data-cat="VIDEO"                 onclick="setCat(this)">동영상 (Video)</button>
               <button class="filter-btn" data-cat="ETC"                   onclick="setCat(this)">ETC.</button>
             </div>
             <select class="sort-select" id="sortSelect" onchange="filterProjects()" aria-label="정렬">
               <option value="newest">최신순</option>
               <option value="oldest">오래된순</option>
             </select>
+          </div>
+
+          <!-- Video / HTML Motion File Player Space -->
+          <div class="video-upload-space reveal" style="background:linear-gradient(135deg, rgba(24,59,86,0.04), rgba(84,131,106,0.07));border:1.5px dashed rgba(24,59,86,0.22);border-radius:14px;padding:18px 22px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div style="width:46px;height:46px;border-radius:12px;background:var(--primary);color:#FFF;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;box-shadow:0 4px 10px rgba(24,59,86,0.2);">
+                🎬
+              </div>
+              <div>
+                <h4 style="margin:0 0 3px;font-size:0.95rem;color:var(--primary);font-weight:700;">
+                  동영상 &amp; HTML 모션 플레이어 공간 (HTML5 / MP4)
+                </h4>
+                <p style="margin:0;font-size:0.82rem;color:var(--text-muted);line-height:1.4;">
+                  한림대 홍보 모션 플레이어 예시를 바로 감상하거나, 원하는 HTML 모션 파일 또는 MP4 동영상 파일을 직접 불러와 재생할 수 있습니다.
+                </p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <input type="file" id="media-file-input" accept=".html,.mp4,video/mp4" style="display:none;" onchange="handleMediaFileUpload(event)" />
+              <button class="btn btn--outline btn--sm" onclick="openMotionPlayerModal('한림대_식품영양학과_홍보모션_플레이어.html', '한림대 식품영양학과 홍보 모션 플레이어', 'html5')" style="font-size:0.8rem;padding:7px 13px;">
+                ▶ 한림대 모션 플레이어 실행
+              </button>
+              <button class="btn btn--primary btn--sm" onclick="document.getElementById('media-file-input').click()" style="font-size:0.8rem;padding:7px 13px;">
+                📁 HTML / MP4 파일 불러오기
+              </button>
+            </div>
           </div>
 
           <p class="results-count" id="resultsCount" aria-live="polite">
@@ -2479,6 +2518,143 @@
     </div>
   </div>
 
+  <!-- Latest Updates Notice Popup Modal -->
+  <div class="modal-overlay" id="latestNoticeOverlay" role="dialog" aria-modal="true" aria-labelledby="latest-notice-title" onclick="if(event.target===this)closeLatestNoticeModal()">
+    <div class="modal notice-modal" style="max-width:760px;width:92%;background:#FFFFFF;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(24,59,86,0.35);border:1px solid rgba(24,59,86,0.12);">
+      <div style="background:linear-gradient(135deg, #183B56 0%, #254F70 100%);padding:28px 32px;color:#FFFFFF;position:relative;">
+        <span style="display:inline-block;background:rgba(212,175,55,0.22);color:#F7E7CE;font-size:0.75rem;font-weight:700;padding:4px 12px;border-radius:999px;border:1px solid rgba(212,175,55,0.4);margin-bottom:8px;letter-spacing:1px;">
+          📢 FOOD &amp; AI LAB · NEW UPDATES
+        </span>
+        <h2 id="latest-notice-title" style="font-family:'Playfair Display',serif;font-size:1.45rem;margin:0 0 6px;color:#FFFFFF;font-weight:700;">
+          최신 자료 &amp; 모션 영상 업데이트 소식
+        </h2>
+        <p style="margin:0;font-size:0.88rem;color:rgba(243,241,232,0.85);line-height:1.5;">
+          새롭게 등록된 최신 PDF 보고서 2종과 인터랙티브 모션 홍보 영상을 확인해보세요.
+        </p>
+        <button class="modal-close" onclick="closeLatestNoticeModal()" style="position:absolute;top:20px;right:24px;color:rgba(255,255,255,0.8);font-size:1.3rem;" aria-label="닫기">✕</button>
+      </div>
+
+      <div style="padding:24px 28px;max-height:65vh;overflow-y:auto;display:flex;flex-direction:column;gap:16px;">
+        
+        <!-- Item 1: WFM PDF -->
+        <div class="notice-card" style="background:#F8F9FA;border:1px solid #E2E8F0;border-radius:14px;padding:18px;display:flex;gap:18px;align-items:center;transition:all 0.2s ease;">
+          <div style="width:72px;height:96px;background:linear-gradient(135deg,#183B56,#2A5576);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFF;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.15);position:relative;overflow:hidden;">
+            <div style="position:absolute;top:0;left:0;bottom:0;width:5px;background:rgba(0,0,0,0.25);"></div>
+            <div style="position:absolute;top:4px;right:-18px;background:#D32F2F;color:#FFF;font-size:0.55rem;font-weight:800;padding:2px 20px;transform:rotate(45deg);">NEW</div>
+            <span style="font-size:1.6rem;margin-bottom:2px;">📄</span>
+            <span style="font-size:0.65rem;font-weight:700;letter-spacing:0.5px;">PDF 5P</span>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span class="badge" style="background:#D32F2F;color:#FFF;font-size:0.68rem;padding:2px 8px;font-weight:700;">★ 최신 리포트</span>
+              <span style="font-size:0.75rem;color:var(--text-muted);">2026.04 발간</span>
+            </div>
+            <h3 style="margin:0 0 4px;font-size:1.05rem;color:var(--primary);font-weight:700;">FC 인력관리 WFM 개선안 상세 (5P)</h3>
+            <p style="margin:0 0 10px;font-size:0.83rem;color:var(--text-muted);line-height:1.45;">
+              인력 스케줄링 및 WFM 시스템 혁신을 위한 심층 기획안입니다. 3D 이북 리더로 생생하게 열람하실 수 있습니다.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <a href="ebook-reader.html?file=FC_인력관리_WFM_개선안_상세_5p.pdf" class="btn btn--primary btn--sm" style="padding:6px 14px;font-size:0.8rem;">
+                📖 3D 이북 리더로 열기
+              </a>
+              <a href="FC_인력관리_WFM_개선안_상세_5p.pdf" download class="btn btn--outline btn--sm" style="padding:6px 12px;font-size:0.8rem;">
+                ⬇ PDF 다운로드
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 2: Second PDF / Academic Report -->
+        <div class="notice-card" style="background:#F8F9FA;border:1px solid #E2E8F0;border-radius:14px;padding:18px;display:flex;gap:18px;align-items:center;">
+          <div style="width:72px;height:96px;background:linear-gradient(135deg,#54836A,#2E5742);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFF;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.15);position:relative;overflow:hidden;">
+            <div style="position:absolute;top:0;left:0;bottom:0;width:5px;background:rgba(0,0,0,0.25);"></div>
+            <span style="font-size:1.6rem;margin-bottom:2px;">📑</span>
+            <span style="font-size:0.65rem;font-weight:700;letter-spacing:0.5px;">RESEARCH</span>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span class="badge" style="background:var(--secondary);color:#FFF;font-size:0.68rem;padding:2px 8px;font-weight:700;">학술 연구</span>
+              <span style="font-size:0.75rem;color:var(--text-muted);">2026 연구 자료</span>
+            </div>
+            <h3 style="margin:0 0 4px;font-size:1.05rem;color:var(--primary);font-weight:700;">식품영양학 &amp; AI 중간고사 연구 보고서</h3>
+            <p style="margin:0 0 10px;font-size:0.83rem;color:var(--text-muted);line-height:1.45;">
+              식품 성분의 생리활성 분석 및 AI 스마트워크 실무 적용에 대한 학술 연구 결과 보고서입니다.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <a href="ebook-reader.html" class="btn btn--primary btn--sm" style="padding:6px 14px;font-size:0.8rem;background:var(--secondary);border-color:var(--secondary);">
+                📚 이북 리더 서재 방문
+              </a>
+              <a href="20213514_중간고사.zip" download class="btn btn--outline btn--sm" style="padding:6px 12px;font-size:0.8rem;">
+                ⬇ 연구 자료 (ZIP) 다운로드
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 3: Motion Effect HTML Video -->
+        <div class="notice-card" style="background:#F8F9FA;border:1px solid #E2E8F0;border-radius:14px;padding:18px;display:flex;gap:18px;align-items:center;">
+          <div style="width:72px;height:96px;background:linear-gradient(135deg,#784BA0,#2B1055);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFF;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.15);position:relative;overflow:hidden;">
+            <div style="position:absolute;top:0;left:0;bottom:0;width:5px;background:rgba(0,0,0,0.25);"></div>
+            <span style="font-size:1.6rem;margin-bottom:2px;">🎬</span>
+            <span style="font-size:0.65rem;font-weight:700;letter-spacing:0.5px;">MOTION</span>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span class="badge" style="background:#784BA0;color:#FFF;font-size:0.68rem;padding:2px 8px;font-weight:700;">모션 이펙트 영상</span>
+              <span style="font-size:0.75rem;color:var(--text-muted);">인터랙티브 HTML5</span>
+            </div>
+            <h3 style="margin:0 0 4px;font-size:1.05rem;color:var(--primary);font-weight:700;">한림대 식품영양학과 홍보 모션 플레이어</h3>
+            <p style="margin:0 0 10px;font-size:0.83rem;color:var(--text-muted);line-height:1.45;">
+              부드러운 모션 그래픽과 비주얼 효과가 적용된 한림대학교 식품영양학과 웹 기반 홍보 플레이어 영상입니다.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn btn--primary btn--sm" onclick="openMotionPlayerModal('한림대_식품영양학과_홍보모션_플레이어.html', '한림대 식품영양학과 홍보 모션 플레이어', 'html5')" style="padding:6px 14px;font-size:0.8rem;background:#784BA0;border-color:#784BA0;">
+                ▶ 모션 영상 바로보기
+              </button>
+              <a href="한림대_식품영양학과_홍보모션_플레이어.html" target="_blank" class="btn btn--outline btn--sm" style="padding:6px 12px;font-size:0.8rem;">
+                ↗ 새 창에서 전체보기
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer: Do not show today checkbox & close -->
+      <div style="background:#F8FAFC;border-top:1px solid #E2E8F0;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.83rem;color:var(--text-muted);cursor:pointer;user-select:none;">
+          <input type="checkbox" id="chkDoNotShowToday" style="width:16px;height:16px;cursor:pointer;accent-color:var(--primary);" />
+          오늘 하루 동안 다시 보지 않기
+        </label>
+        <button class="btn btn--outline btn--sm" onclick="closeLatestNoticeModal()" style="padding:6px 18px;font-size:0.85rem;">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Motion / Video Player Modal -->
+  <div class="modal-overlay" id="motionPlayerOverlay" role="dialog" aria-modal="true" aria-labelledby="motion-modal-title" onclick="if(event.target===this)closeMotionPlayerModal()">
+    <div class="modal" style="max-width:960px;width:95%;background:#0F172A;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.1);">
+      <div style="background:#1E293B;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.1);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:1.3rem;">🎬</span>
+          <h3 id="motion-modal-title" style="margin:0;color:#FFFFFF;font-size:1.1rem;font-weight:600;">모션 플레이어</h3>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <a id="motion-external-link" href="한림대_식품영양학과_홍보모션_플레이어.html" target="_blank" class="btn btn--outline btn--sm" style="color:#FFF;border-color:rgba(255,255,255,0.3);font-size:0.78rem;padding:4px 10px;">
+            새 창으로 열기 ↗
+          </a>
+          <button class="modal-close" onclick="closeMotionPlayerModal()" style="color:#FFF;font-size:1.2rem;background:none;border:none;cursor:pointer;" aria-label="닫기">✕</button>
+        </div>
+      </div>
+      <div id="motion-player-container" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;">
+        <iframe id="motion-iframe" src="" style="width:100%;height:100%;border:none;" allowfullscreen></iframe>
+        <video id="motion-video" controls style="display:none;width:100%;height:100%;object-fit:contain;background:#000;"></video>
+      </div>
+    </div>
+  </div>
+
   <!-- Back to Top -->
   <button id="back-to-top" onclick="scrollToTop()" aria-label="맨 위로 이동">↑</button>
 
@@ -2537,6 +2713,54 @@
        PROJECT DATA
     ================================================ */
     const PROJECTS = [
+      {
+        id: 'proj_wfm',
+        title: 'FC 인력관리 WFM 개선안 상세 (5P)',
+        category: 'ACADEMIC_WORK',
+        categoryLabel: 'Academic Work',
+        year: 2026,
+        date: '2026.04',
+        summary: 'FC 인력운영 효율화 및 WFM(Workforce Management) 개선을 다룬 5페이지 분량의 심층 보고서입니다. 3D 이북 리더에서 바로 책 넘김 효과로 열람할 수 있습니다.',
+        objective: 'WFM 시스템 도입 및 인력 스케줄링 최적화를 통한 현장 업무 생산성 극대화',
+        tags: ['WFM', '인력관리', '이북 리더', 'PDF 보고서', '신규'],
+        tools: ['PDF', '3D E-Book Reader', 'WFM Analysis'],
+        hasImage: false,
+        featured: true,
+        ebookLink: 'ebook-reader.html?file=FC_인력관리_WFM_개선안_상세_5p.pdf',
+        downloadUrl: 'FC_인력관리_WFM_개선안_상세_5p.pdf',
+      },
+      {
+        id: 'proj_motion_hallym',
+        title: '한림대 식품영양학과 홍보 모션 플레이어',
+        category: 'VIDEO',
+        categoryLabel: '동영상 (Video)',
+        year: 2026,
+        date: '2026.04',
+        summary: '부드러운 모션 그래픽과 인터랙티브 애니메이션 효과가 구현된 한림대학교 식품영양학과 웹 기반 홍보 플레이어 영상입니다.',
+        objective: '인터랙티브 모션 효과를 접목한 디지털 홍보 영상 콘텐츠 제작 및 웹 플레이어 구현',
+        tags: ['모션 이펙트', 'HTML 플레이어', '인터랙티브', '학과 홍보', '동영상'],
+        tools: ['HTML5 Canvas', 'CSS Keyframes', 'Web Audio API'],
+        hasImage: false,
+        featured: true,
+        videoType: 'html5',
+        videoSrc: '한림대_식품영양학과_홍보모션_플레이어.html',
+      },
+      {
+        id: 'proj_mp4_demo',
+        title: '식품 AI 비전 검출 & 공정 자동화 시연 영상 (MP4)',
+        category: 'VIDEO',
+        categoryLabel: '동영상 (Video)',
+        year: 2026,
+        date: '2026.04',
+        summary: 'MP4 고화질 비디오 재생을 지원하는 동영상 아카이브입니다. 로컬 MP4 파일을 직접 업로드하여 모달에서 즉시 재생해볼 수 있습니다.',
+        objective: '식품 공정 AI 검출 및 품질 관리 시연 비디오의 웹 플레이어 스트리밍 및 파일 재생 환경 제공',
+        tags: ['MP4', '동영상', 'AI 시연', '비디오 플레이어'],
+        tools: ['HTML5 Video', 'MP4 Player', 'Video Encoding'],
+        hasImage: false,
+        featured: false,
+        videoType: 'mp4',
+        videoSrc: '',
+      },
       {
         id: 'proj1',
         title: 'AI 이미지 생성 및 캐릭터 디자인 프로젝트',
@@ -2628,6 +2852,7 @@
       AI_SMART_WORK: { bg: 'linear-gradient(135deg,#183B56,#2c5f8a)', emoji: '🤖' },
       FOOD_NUTRITION: { bg: 'linear-gradient(135deg,#183B56,#2d6a4f)', emoji: '🍎' },
       ACADEMIC_WORK: { bg: 'linear-gradient(135deg,#54836A,#183B56)', emoji: '📊' },
+      VIDEO: { bg: 'linear-gradient(135deg,#784BA0,#183B56)', emoji: '🎬' },
       ETC: { bg: 'linear-gradient(135deg,#5A6370,#2C2C2C)', emoji: '📁' },
     };
 
@@ -2659,11 +2884,48 @@
       document.querySelectorAll('#catFilters .filter-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentCat = btn.dataset.cat;
+
+      const card = document.querySelector(`#catOverviewGrid .cat-overview-card[data-cat="${currentCat}"]`);
+      if (card) {
+        document.querySelectorAll('#catOverviewGrid .cat-overview-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+      }
       filterProjects();
+    }
+
+    function setCatFromCard(card) {
+      const cat = card.dataset.cat;
+      document.querySelectorAll('#catOverviewGrid .cat-overview-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+
+      const filterBtn = document.querySelector(`#catFilters .filter-btn[data-cat="${cat}"]`);
+      if (filterBtn) {
+        document.querySelectorAll('#catFilters .filter-btn').forEach(b => b.classList.remove('active'));
+        filterBtn.classList.add('active');
+      }
+      currentCat = cat;
+      filterProjects();
+    }
+
+    function updateCatCounts() {
+      const counts = {
+        all: PROJECTS.length,
+        AI_SMART_WORK: PROJECTS.filter(p => p.category === 'AI_SMART_WORK').length,
+        FOOD_NUTRITION: PROJECTS.filter(p => p.category === 'FOOD_NUTRITION').length,
+        ACADEMIC_WORK: PROJECTS.filter(p => p.category === 'ACADEMIC_WORK').length,
+        VIDEO: PROJECTS.filter(p => p.category === 'VIDEO').length,
+      };
+      const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val + '개'; };
+      setEl('cnt-all', counts.all);
+      setEl('cnt-ai', counts.AI_SMART_WORK);
+      setEl('cnt-food', counts.FOOD_NUTRITION);
+      setEl('cnt-ac', counts.ACADEMIC_WORK);
+      setEl('cnt-video', counts.VIDEO);
     }
 
     function renderArchive() {
       filterProjects();
+      updateCatCounts();
     }
 
     function buildCard(p) {
@@ -2745,6 +3007,55 @@
         ? `<div class="modal-section"><h4>태그</h4><div style="display:flex;flex-wrap:wrap;gap:6px">${p.tags.map(t => `<span class="interest-tag">${t}</span>`).join('')}</div></div>`
         : '';
 
+      const ebookHtml = p.ebookLink ? `
+        <div class="modal-section" style="background:#F8FAFC;padding:16px 20px;border-radius:12px;border:1px solid #E2E8F0;margin-top:16px;">
+          <h4 style="margin:0 0 6px;color:var(--primary);font-size:0.92rem;">📖 3D 이북 리더 열람</h4>
+          <p style="margin:0 0 12px;font-size:0.85rem;color:var(--text-muted);line-height:1.45;">
+            이 문서는 페이지 넘김 애니메이션과 넘김 효과음이 지원되는 3D 이북 리더에서 바로 읽으실 수 있습니다.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="${p.ebookLink}" class="btn btn--primary btn--sm" target="_blank" style="padding:7px 16px;font-size:0.82rem;">
+              📖 3D 이북 리더로 열기
+            </a>
+            ${p.downloadUrl ? `<a href="${p.downloadUrl}" download class="btn btn--outline btn--sm" style="padding:7px 14px;font-size:0.82rem;">⬇ PDF 다운로드</a>` : ''}
+          </div>
+        </div>
+      ` : '';
+
+      const videoHtml = p.videoType === 'html5' ? `
+        <div class="modal-section" style="background:#0F172A;padding:18px 20px;border-radius:12px;color:#FFF;margin-top:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <h4 style="margin:0;color:#F1F5F9;font-size:0.92rem;">🎬 인터랙티브 모션 플레이어</h4>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn--primary btn--sm" onclick="closeModal();openMotionPlayerModal('${p.videoSrc}','${p.title}','html5')" style="font-size:0.8rem;padding:5px 12px;background:#784BA0;border-color:#784BA0;">
+                전체화면 재생 ⛶
+              </button>
+              <a href="${p.videoSrc}" target="_blank" class="btn btn--outline btn--sm" style="color:#FFF;border-color:rgba(255,255,255,0.4);font-size:0.8rem;padding:5px 12px;">
+                새 창 열기 ↗
+              </a>
+            </div>
+          </div>
+          <div style="width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;">
+            <iframe src="${p.videoSrc}" style="width:100%;height:100%;border:none;" allowfullscreen></iframe>
+          </div>
+        </div>
+      ` : (p.videoType === 'mp4' ? `
+        <div class="modal-section" style="background:#0F172A;padding:18px 20px;border-radius:12px;color:#FFF;margin-top:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <h4 style="margin:0;color:#F1F5F9;font-size:0.92rem;">📹 MP4 동영상 플레이어</h4>
+            <div>
+              <input type="file" id="modal-mp4-input" accept="video/mp4,video/*" style="display:none;" onchange="const f=this.files[0];if(f){const u=URL.createObjectURL(f);const v=document.getElementById('modal-mp4-player');v.src=u;v.play();}" />
+              <button class="btn btn--outline btn--sm" onclick="document.getElementById('modal-mp4-input').click()" style="color:#FFF;border-color:rgba(255,255,255,0.4);font-size:0.8rem;padding:5px 12px;">
+                📁 내 MP4 파일 재생
+              </button>
+            </div>
+          </div>
+          <div style="width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;">
+            <video id="modal-mp4-player" controls style="width:100%;height:100%;object-fit:contain;background:#000;" src="${p.videoSrc||''}"></video>
+          </div>
+        </div>
+      ` : '');
+
       document.getElementById('modal-body').innerHTML = `
         <div class="modal-thumb" style="background:${cat.bg}">${thumbHtml}</div>
         <div class="modal-meta-grid">
@@ -2756,6 +3067,8 @@
           <p>${p.summary}</p>
         </div>
         ${p.objective ? `<div class="modal-section"><h4>목적</h4><p>${p.objective}</p></div>` : ''}
+        ${ebookHtml}
+        ${videoHtml}
         ${toolsHtml}
         ${tagsHtml}
       `;
@@ -2771,7 +3084,92 @@
     function closeModalOnBg(e) {
       if (e.target === document.getElementById('modalOverlay')) closeModal();
     }
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    /* ================================================
+       LATEST UPDATES POPUP MODAL
+    ================================================ */
+    function checkLatestNoticePopup() {
+      const hideUntil = localStorage.getItem('hideLatestNoticeUntil');
+      const now = Date.now();
+      if (hideUntil && now < parseInt(hideUntil, 10)) {
+        return;
+      }
+      setTimeout(() => {
+        const el = document.getElementById('latestNoticeOverlay');
+        if (el) el.classList.add('open');
+      }, 700);
+    }
+
+    function closeLatestNoticeModal() {
+      const chk = document.getElementById('chkDoNotShowToday');
+      if (chk && chk.checked) {
+        const endOfDay = new Date();
+        endOfDay.setHours(23, 59, 59, 999);
+        localStorage.setItem('hideLatestNoticeUntil', String(endOfDay.getTime()));
+      }
+      const el = document.getElementById('latestNoticeOverlay');
+      if (el) el.classList.remove('open');
+    }
+
+    /* ================================================
+       DEDICATED MOTION & VIDEO PLAYER
+    ================================================ */
+    function openMotionPlayerModal(url, title = '모션 플레이어', type = 'html5') {
+      const overlay = document.getElementById('motionPlayerOverlay');
+      const iframe = document.getElementById('motion-iframe');
+      const video = document.getElementById('motion-video');
+      const titleEl = document.getElementById('motion-modal-title');
+      const extLink = document.getElementById('motion-external-link');
+
+      if (titleEl) titleEl.textContent = title;
+      if (extLink) extLink.href = url;
+
+      if (type === 'mp4' || url.toLowerCase().endsWith('.mp4')) {
+        iframe.style.display = 'none';
+        iframe.src = '';
+        video.style.display = 'block';
+        video.src = url;
+        video.play().catch(()=>{});
+      } else {
+        video.style.display = 'none';
+        video.pause();
+        video.src = '';
+        iframe.style.display = 'block';
+        iframe.src = url;
+      }
+
+      if (overlay) {
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeMotionPlayerModal() {
+      const overlay = document.getElementById('motionPlayerOverlay');
+      const iframe = document.getElementById('motion-iframe');
+      const video = document.getElementById('motion-video');
+      if (video) { video.pause(); video.src = ''; }
+      if (iframe) iframe.src = '';
+      if (overlay) overlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function handleMediaFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const isMp4 = file.type.includes('mp4') || file.name.toLowerCase().endsWith('.mp4');
+      openMotionPlayerModal(url, file.name, isMp4 ? 'mp4' : 'html5');
+      e.target.value = '';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeModal();
+        closeLatestNoticeModal();
+        closeMotionPlayerModal();
+      }
+    });
 
     /* ================================================
        CONTACT MAIL
@@ -2831,7 +3229,9 @@
     ================================================ */
     document.addEventListener('DOMContentLoaded', () => {
       renderEduStatus();
+      updateCatCounts();
       observeReveals();
+      checkLatestNoticePopup();
     });
   </script>
 </body>
