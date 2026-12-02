@@ -2651,6 +2651,34 @@
           </div>
         </div>
         
+        <!-- Item 0: Fresh Food Ordering Policy Pilot Report (DOCX) -->
+        <div class="notice-card" style="background:#F8F9FA;border:1px solid #E2E8F0;border-radius:14px;padding:18px;display:flex;gap:18px;align-items:center;transition:all 0.2s ease;">
+          <div style="width:72px;height:96px;background:linear-gradient(135deg,#2E7D32,#54836A);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFF;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.15);position:relative;overflow:hidden;">
+            <div style="position:absolute;top:0;left:0;bottom:0;width:5px;background:rgba(0,0,0,0.25);"></div>
+            <div style="position:absolute;top:4px;right:-18px;background:#D32F2F;color:#FFF;font-size:0.55rem;font-weight:800;padding:2px 20px;transform:rotate(45deg);">NEW</div>
+            <span style="font-size:1.6rem;margin-bottom:2px;">📝</span>
+            <span style="font-size:0.65rem;font-weight:700;letter-spacing:0.5px;">DOCX</span>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span class="badge" style="background:#2E7D32;color:#FFF;font-size:0.68rem;padding:2px 8px;font-weight:700;">★ 신규 제안보고서</span>
+              <span style="font-size:0.75rem;color:var(--text-muted);">2026.12 등록</span>
+            </div>
+            <h3 style="margin:0 0 4px;font-size:1.05rem;color:var(--primary);font-weight:700;">신선식품 발주정책 과일·채소 우선 파일럿 제안보고서</h3>
+            <p style="margin:0 0 10px;font-size:0.83rem;color:var(--text-muted);line-height:1.45;">
+              과일·채소 카테고리를 우선으로 한 신선식품 발주정책 개선 및 파일럿 운영 전략 제안보고서입니다.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <a href="ebook-reader.html?file=신선식품_발주정책_과일채소_우선_파일럿_제안보고서.docx" class="btn btn--primary btn--sm" style="padding:6px 14px;font-size:0.8rem;background:var(--secondary);border-color:var(--secondary);">
+                📖 3D 이북 리더로 열기
+              </a>
+              <a href="신선식품_발주정책_과일채소_우선_파일럿_제안보고서.docx" download class="btn btn--outline btn--sm" style="padding:6px 12px;font-size:0.8rem;">
+                ⬇ 보고서 (DOCX) 다운로드
+              </a>
+            </div>
+          </div>
+        </div>
+
         <!-- Item 1: WFM PDF -->
         <div class="notice-card" style="background:#F8F9FA;border:1px solid #E2E8F0;border-radius:14px;padding:18px;display:flex;gap:18px;align-items:center;transition:all 0.2s ease;">
           <div style="width:72px;height:96px;background:linear-gradient(135deg,#183B56,#2A5576);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFF;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.15);position:relative;overflow:hidden;">
@@ -2837,6 +2865,22 @@
        PROJECT DATA
     ================================================ */
     const PROJECTS = [
+      {
+        id: 'proj_fresh_pilot_report',
+        title: '신선식품 발주정책 과일·채소 우선 파일럿 제안보고서',
+        category: 'FOOD_NUTRITION',
+        categoryLabel: 'Food & Nutrition',
+        year: 2026,
+        date: '2026.12',
+        summary: '과일·채소 카테고리를 중심으로 한 신선식품 발주정책 개선 및 파일럿 운영 전략을 담은 제안보고서(DOCX)입니다. 3D 이북 리더에서 바로 열람하거나 원본 문서를 다운로드할 수 있습니다.',
+        objective: '신선식품 폐기율 최소화 및 재고 회전율 극대화를 위한 과일·채소 우선 발주 파일럿 정책 수립',
+        tags: ['신선식품', '발주정책', '과일채소', '파일럿', '제안보고서', '신규'],
+        tools: ['Microsoft Word (DOCX)', '3D E-Book Reader', 'SCM Policy'],
+        hasImage: false,
+        featured: true,
+        ebookLink: 'ebook-reader.html?file=신선식품_발주정책_과일채소_우선_파일럿_제안보고서.docx',
+        downloadUrl: '신선식품_발주정책_과일채소_우선_파일럿_제안보고서.docx',
+      },
       {
         id: 'proj_coupang_freshpilot',
         title: '쿠팡 FreshPilot 소개 영상 & 인터랙티브 페이지',
@@ -3158,7 +3202,7 @@
             <a href="${p.ebookLink}" class="btn btn--primary btn--sm" target="_blank" style="padding:7px 16px;font-size:0.82rem;">
               📖 3D 이북 리더로 열기
             </a>
-            ${p.downloadUrl ? `<a href="${p.downloadUrl}" download class="btn btn--outline btn--sm" style="padding:7px 14px;font-size:0.82rem;">⬇ PDF 다운로드</a>` : ''}
+            ${p.downloadUrl ? `<a href="${p.downloadUrl}" download class="btn btn--outline btn--sm" style="padding:7px 14px;font-size:0.82rem;">⬇ ${p.downloadUrl.toLowerCase().endsWith('.docx') ? 'DOCX' : 'PDF'} 다운로드</a>` : ''}
           </div>
         </div>
       ` : '';

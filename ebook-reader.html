@@ -3101,16 +3101,18 @@ window.AppController = {
     this._initFileInput();
     this._initKeyboard();
 
-    // Check query params for instant PDF loading (e.g. ?file=FC_인력관리_WFM_개선안_상세_5p.pdf)
+    // Check query params for instant document loading (e.g. ?file=FC_인력관리_WFM_개선안_상세_5p.pdf)
     const params = new URLSearchParams(window.location.search);
     const fileParam = params.get('file');
 
     const existingDocs = LibraryManager.getAll();
-    const wfmDoc = existingDocs.find(d => d.name.includes('FC_인력관리_WFM') || (fileParam && (d.name === fileParam || d.originalName === fileParam)));
 
     if(fileParam){
-      if(wfmDoc){
-        await this.openDocument(wfmDoc.id);
+      const decodedParam = decodeURIComponent(fileParam);
+      const paramName = decodedParam.split('/').pop().split('?')[0];
+      const matchedDoc = existingDocs.find(d => d.name === paramName || d.originalName === paramName || d.name === decodedParam);
+      if(matchedDoc){
+        await this.openDocument(matchedDoc.id);
       } else {
         await this.importFromUrl(fileParam, true);
       }
@@ -3125,7 +3127,7 @@ window.AppController = {
       const decodedUrl = decodeURIComponent(url);
       const fileName = decodedUrl.split('/').pop().split('?')[0] || '문서.pdf';
       
-      let doc = LibraryManager.getAll().find(d => d.name === fileName || d.originalName === fileName || d.name.includes('FC_인력관리_WFM'));
+      let doc = LibraryManager.getAll().find(d => d.name === fileName || d.originalName === fileName);
       if(doc){
         if(autoOpen) await this.openDocument(doc.id);
         return doc;
@@ -3135,7 +3137,13 @@ window.AppController = {
       const res = await fetch(url);
       if(!res.ok) throw new Error('파일을 가져올 수 없습니다 (' + res.status + ')');
       const blob = await res.blob();
-      const file = new File([blob], fileName, { type: 'application/pdf' });
+      const lowerName = fileName.toLowerCase();
+      const mimeType = lowerName.endsWith('.docx')
+        ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        : (lowerName.endsWith('.pptx')
+          ? 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+          : 'application/pdf');
+      const file = new File([blob], fileName, { type: mimeType });
 
       doc = await LibraryManager.addDocument(file);
       if(doc){
