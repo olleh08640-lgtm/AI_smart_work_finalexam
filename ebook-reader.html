@@ -13,6 +13,8 @@
 
 <!-- PDF.js CDN -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module" id="pdfjs-script"></script>
+<!-- JSZip CDN (for DOCX & PPTX parsing) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
 <style>
 /* ================================================================
@@ -2431,13 +2433,20 @@ window.BookViewer = {
 
     document.getElementById('reader-doc-title').textContent = doc.name;
 
-    // Load PDF
+    // Load Document (PDF / DOCX / PPTX)
     try{
       const arrayBuffer = await doc.originalFile.arrayBuffer();
-      this._pdf = await window._pdfjsLib.getDocument({data:arrayBuffer}).promise;
+      const lowerName = doc.name.toLowerCase();
+      if(lowerName.endsWith('.docx')){
+        this._pdf = await OfficeDocAdapter.fromDocx(arrayBuffer, doc.name);
+      } else if(lowerName.endsWith('.pptx')){
+        this._pdf = await OfficeDocAdapter.fromPptx(arrayBuffer, doc.name);
+      } else {
+        this._pdf = await window._pdfjsLib.getDocument({data:arrayBuffer}).promise;
+      }
       this._totalPages = this._pdf.numPages;
     } catch(e){
-      Toast.show('⚠️ PDF 열기 실패: '+e.message);
+      Toast.show('⚠️ 문서 열기 실패: '+e.message);
       return;
     }
 
@@ -3090,6 +3099,245 @@ window.ReadingTools = {
 };
 
 /* ================================================================
+   OFFICE DOC ADAPTER (DOCX & PPTX Client-Side Canvas Renderer)
+================================================================ */
+window.OfficeDocAdapter = {
+  PAGE_W: 595,
+  PAGE_H: 842,
+
+  async fromDocx(arrayBuffer, fileName){
+    if(typeof JSZip === 'undefined') throw new Error('JSZip 라이브러리를 불러오지 못했습니다.');
+    const zip = await JSZip.loadAsync(arrayBuffer);
+    const docXmlFile = zip.file('word/document.xml');
+    if(!docXmlFile) throw new Error('유효한 DOCX 문서가 아닙니다.');
+    const xmlStr = await docXmlFile.async('string');
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(xmlStr, 'application/xml');
+
+    const blocks = [];
+    const body = xmlDoc.getElementsByTagName('w:body')[0] || xmlDoc.documentElement;
+
+    const getText = (node) => {
+      const ts = node.getElementsByTagName('w:t');
+      let s = '';
+      for(let i=0;i<ts.length;i++) s += ts[i].textContent || '';
+      return s.trim();
+    };
+
+    for(let i=0; i<body.childNodes.length; i++){
+      const node = body.childNodes[i];
+      if(node.nodeName === 'w:p'){
+        const text = getText(node);
+        if(!text){ blocks.push({ type:'spacer', text:'' }); continue; }
+        const pStyleEl = node.getElementsByTagName('w:pStyle')[0];
+        const styleVal = pStyleEl ? (pStyleEl.getAttribute('w:val') || '') : '';
+        const isNum = node.getElementsByTagName('w:numPr').length > 0;
+        const isBold = node.getElementsByTagName('w:b').length > 0 && text.length < 70;
+
+        let type = 'p';
+        if(/heading1|title|제목\s*1/i.test(styleVal)) type = 'h1';
+        else if(/heading2|subtitle|제목\s*2/i.test(styleVal)) type = 'h2';
+        else if(/heading3|제목\s*3/i.test(styleVal) || isBold) type = 'h3';
+        else if(isNum) type = 'li';
+
+        blocks.push({ type, text: isNum ? ('• ' + text) : text });
+      } else if(node.nodeName === 'w:tbl'){
+        const rows = node.getElementsByTagName('w:tr');
+        for(let r=0; r<rows.length; r++){
+          const cells = rows[r].getElementsByTagName('w:tc');
+          const rowTexts = [];
+          for(let c=0; c<cells.length; c++){
+            const ct = getText(cells[c]);
+            if(ct) rowTexts.push(ct);
+          }
+          if(rowTexts.length){
+            blocks.push({ type: r===0 ? 'th' : 'tr', text: rowTexts.join('  |  ') });
+          }
+        }
+        blocks.push({ type:'spacer', text:'' });
+      }
+    }
+
+    if(blocks.length === 0){
+      blocks.push({ type:'h1', text: fileName.replace(/\.[^.]+$/, '') });
+      blocks.push({ type:'p', text: '표시할 텍스트 내용이 없습니다.' });
+    }
+
+    const pages = this._paginateBlocks(blocks, fileName.replace(/\.[^.]+$/, ''));
+    return this._createDocHandle(pages);
+  },
+
+  async fromPptx(arrayBuffer, fileName){
+    if(typeof JSZip === 'undefined') throw new Error('JSZip 라이브러리를 불러오지 못했습니다.');
+    const zip = await JSZip.loadAsync(arrayBuffer);
+    const slideFiles = Object.keys(zip.files)
+      .filter(k => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
+      .sort((a, b) => {
+        const na = parseInt(a.match(/slide(\d+)\.xml/i)[1], 10);
+        const nb = parseInt(b.match(/slide(\d+)\.xml/i)[1], 10);
+        return na - nb;
+      });
+
+    if(!slideFiles.length) throw new Error('유효한 PPTX 슬라이드가 없습니다.');
+
+    const parser = new DOMParser();
+    const pages = [];
+
+    for(let idx=0; idx<slideFiles.length; idx++){
+      const xmlStr = await zip.file(slideFiles[idx]).async('string');
+      const xmlDoc = parser.parseFromString(xmlStr, 'application/xml');
+      const paras = xmlDoc.getElementsByTagName('a:p');
+      const blocks = [{ type:'h2', text: `Slide ${idx+1}` }];
+
+      for(let p=0; p<paras.length; p++){
+        const ts = paras[p].getElementsByTagName('a:t');
+        let line = '';
+        for(let t=0; t<ts.length; t++) line += ts[t].textContent || '';
+        line = line.trim();
+        if(!line) continue;
+        if(blocks.length === 1) blocks.push({ type:'h1', text: line });
+        else blocks.push({ type:'li', text: '• ' + line });
+      }
+      pages.push(blocks);
+    }
+
+    return this._createDocHandle(pages);
+  },
+
+  _paginateBlocks(blocks, docTitle){
+    const marginX = 52;
+    const maxW = this.PAGE_W - marginX * 2;
+    const maxY = this.PAGE_H - 64;
+    const measureCtx = document.createElement('canvas').getContext('2d');
+
+    const wrapLines = (text, font) => {
+      measureCtx.font = font;
+      const chars = Array.from(text);
+      const lines = [];
+      let cur = '';
+      for(let i=0; i<chars.length; i++){
+        const next = cur + chars[i];
+        if(measureCtx.measureText(next).width > maxW && cur.length > 0){
+          lines.push(cur);
+          cur = chars[i];
+        } else {
+          cur = next;
+        }
+      }
+      if(cur) lines.push(cur);
+      return lines;
+    };
+
+    const pages = [];
+    let current = [{ type:'header', text: docTitle }];
+    let y = 84;
+
+    for(const blk of blocks){
+      if(blk.type === 'spacer'){
+        y += 10;
+        if(y > maxY){ pages.push(current); current = [{ type:'header', text: docTitle }]; y = 84; }
+        continue;
+      }
+
+      let font = '400 12.5px "Noto Sans KR", "Inter", sans-serif';
+      let lineH = 21;
+      let spaceAfter = 8;
+
+      if(blk.type === 'h1'){ font = '700 18px "Noto Sans KR", sans-serif'; lineH = 26; spaceAfter = 12; }
+      else if(blk.type === 'h2'){ font = '700 15px "Noto Sans KR", sans-serif'; lineH = 23; spaceAfter = 10; }
+      else if(blk.type === 'h3' || blk.type === 'th'){ font = '700 13px "Noto Sans KR", sans-serif'; lineH = 21; spaceAfter = 8; }
+      else if(blk.type === 'tr'){ font = '400 11.5px "Noto Sans KR", sans-serif'; lineH = 18; spaceAfter = 5; }
+
+      const wrapped = wrapLines(blk.text, font);
+      const neededH = wrapped.length * lineH + spaceAfter;
+      if(y + neededH > maxY && current.length > 1){
+        pages.push(current);
+        current = [{ type:'header', text: docTitle }];
+        y = 84;
+      }
+      current.push({ type: blk.type, lines: wrapped, font, lineH, spaceAfter });
+      y += neededH;
+    }
+
+    if(current.length > 0) pages.push(current);
+    return pages;
+  },
+
+  _createDocHandle(pages){
+    const self = this;
+    return {
+      numPages: pages.length,
+      async getOutline(){ return []; },
+      async getPage(pageNum){
+        const blocks = pages[pageNum - 1] || [];
+        return {
+          getViewport({ scale = 1 }){
+            return { width: self.PAGE_W * scale, height: self.PAGE_H * scale, scale };
+          },
+          async render({ canvasContext: ctx, viewport }){
+            const s = viewport.scale || (viewport.width / self.PAGE_W);
+            ctx.save();
+            ctx.scale(s, s);
+
+            // Paper background
+            ctx.fillStyle = '#fdfaf4';
+            ctx.fillRect(0, 0, self.PAGE_W, self.PAGE_H);
+
+            // Subtle inner frame
+            ctx.strokeStyle = 'rgba(24, 59, 86, 0.08)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(24, 24, self.PAGE_W - 48, self.PAGE_H - 48);
+
+            let y = 52;
+            const marginX = 52;
+
+            for(const item of blocks){
+              if(item.type === 'header'){
+                ctx.font = '600 9.5px "Inter", "Noto Sans KR", sans-serif';
+                ctx.fillStyle = '#54836A';
+                ctx.fillText(item.text.slice(0, 60), marginX, 42);
+                ctx.strokeStyle = 'rgba(84, 131, 106, 0.25)';
+                ctx.beginPath();
+                ctx.moveTo(marginX, 50);
+                ctx.lineTo(self.PAGE_W - marginX, 50);
+                ctx.stroke();
+                y = 84;
+                continue;
+              }
+
+              ctx.font = item.font;
+              if(item.type === 'h1') ctx.fillStyle = '#183B56';
+              else if(item.type === 'h2') ctx.fillStyle = '#254F70';
+              else if(item.type === 'th') ctx.fillStyle = '#54836A';
+              else ctx.fillStyle = '#2C2C2C';
+
+              for(const ln of item.lines){
+                ctx.fillText(ln, marginX, y);
+                y += item.lineH;
+              }
+              y += item.spaceAfter;
+            }
+
+            // Footer page number
+            ctx.font = '500 10px "Inter", sans-serif';
+            ctx.fillStyle = '#5A6370';
+            ctx.textAlign = 'center';
+            ctx.fillText(`- ${pageNum} / ${pages.length} -`, self.PAGE_W / 2, self.PAGE_H - 32);
+            ctx.textAlign = 'left';
+
+            ctx.restore();
+          },
+          async getTextContent(){
+            const text = blocks.map(b => b.lines ? b.lines.join(' ') : (b.text || '')).join(' ');
+            return { items: [{ str: text }] };
+          }
+        };
+      }
+    };
+  }
+};
+
+/* ================================================================
    APP CONTROLLER
 ================================================================ */
 window.AppController = {
@@ -3134,7 +3382,8 @@ window.AppController = {
       }
 
       Toast.show('📄 문서 불러오는 중...');
-      const res = await fetch(url);
+      const fetchTarget = /^https?:\/\//i.test(decodedUrl) ? decodedUrl : encodeURI(decodedUrl);
+      const res = await fetch(fetchTarget);
       if(!res.ok) throw new Error('파일을 가져올 수 없습니다 (' + res.status + ')');
       const blob = await res.blob();
       const lowerName = fileName.toLowerCase();

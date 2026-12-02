@@ -1926,6 +1926,7 @@
           <li><a href="#" class="active" id="nav-home" onclick="showPage('home');    return false;">Home</a></li>
           <li><a href="#" id="nav-about" onclick="showPage('about');   return false;">About Me</a></li>
           <li><a href="#" id="nav-archive" onclick="showPage('archive'); return false;">Project Archive</a></li>
+          <li><a href="AI스마트워크_기말과제.html" style="color:var(--primary);font-weight:700;">AI스마트워크 기말과제</a></li>
           <li><a href="ebook-reader.html" target="_blank" rel="noopener noreferrer" style="color:var(--secondary);font-weight:600;">Ebook Reader</a></li>
           <li><a href="#" id="nav-contact" onclick="showPage('contact'); return false;">Contact</a></li>
         </ul>
@@ -1942,6 +1943,7 @@
     <a href="#" onclick="showPage('home');    closeMobileMenu(); return false;">Home</a>
     <a href="#" onclick="showPage('about');   closeMobileMenu(); return false;">About Me</a>
     <a href="#" onclick="showPage('archive'); closeMobileMenu(); return false;">Project Archive</a>
+    <a href="AI스마트워크_기말과제.html" style="color:var(--primary);font-weight:700;">AI스마트워크 기말과제</a>
     <a href="ebook-reader.html" target="_blank" rel="noopener noreferrer" style="color:var(--secondary);font-weight:600;">Ebook Reader</a>
     <a href="#" onclick="showPage('contact'); closeMobileMenu(); return false;">Contact</a>
   </nav>
@@ -2643,11 +2645,18 @@
               style="color:#FFFFFF;border-color:rgba(255,255,255,0.4);padding:7px 14px;font-size:0.82rem;">
               🔊 소리 켜기
             </button>
-            <a href="쿠팡_freshpilot.html" target="_blank" rel="noopener noreferrer"
-              class="btn btn--primary btn--sm"
-              style="background:#D4AF37;border-color:#D4AF37;color:#183B56;font-weight:700;padding:7px 16px;font-size:0.82rem;">
-              자세히 보기 (FreshPilot) →
-            </a>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="AI스마트워크_기말과제.html"
+                class="btn btn--outline btn--sm"
+                style="color:#FFFFFF;border-color:rgba(255,255,255,0.4);padding:7px 13px;font-size:0.8rem;">
+                🎓 AI스마트워크 기말과제
+              </a>
+              <a href="쿠팡_freshpilot.html" target="_blank" rel="noopener noreferrer"
+                class="btn btn--primary btn--sm"
+                style="background:#D4AF37;border-color:#D4AF37;color:#183B56;font-weight:700;padding:7px 16px;font-size:0.82rem;">
+                자세히 보기 (FreshPilot) →
+              </a>
+            </div>
           </div>
         </div>
         
@@ -2669,12 +2678,15 @@
               과일·채소 카테고리를 우선으로 한 신선식품 발주정책 개선 및 파일럿 운영 전략 제안보고서입니다.
             </p>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <a href="AI스마트워크_기말과제.html" class="btn btn--primary btn--sm" style="padding:6px 14px;font-size:0.8rem;">
+                🎓 AI스마트워크 기말과제로 이동
+              </a>
               <a href="ebook-reader.html?file=신선식품_발주정책_과일채소_우선_파일럿_제안보고서.docx" class="btn btn--primary btn--sm" style="padding:6px 14px;font-size:0.8rem;background:var(--secondary);border-color:var(--secondary);">
                 📖 3D 이북 리더로 열기
               </a>
-              <a href="신선식품_발주정책_과일채소_우선_파일럿_제안보고서.docx" download class="btn btn--outline btn--sm" style="padding:6px 12px;font-size:0.8rem;">
+              <button type="button" onclick="downloadAsset('신선식품_발주정책_과일채소_우선_파일럿_제안보고서.docx', '신선식품_발주정책_과일채소_우선_파일럿_제안보고서.docx')" class="btn btn--outline btn--sm" style="padding:6px 12px;font-size:0.8rem;">
                 ⬇ 보고서 (DOCX) 다운로드
-              </a>
+              </button>
             </div>
           </div>
         </div>
@@ -2700,9 +2712,9 @@
               <a href="ebook-reader.html?file=FC_인력관리_WFM_개선안_상세_5p.pdf" class="btn btn--primary btn--sm" style="padding:6px 14px;font-size:0.8rem;">
                 📖 3D 이북 리더로 열기
               </a>
-              <a href="FC_인력관리_WFM_개선안_상세_5p.pdf" download class="btn btn--outline btn--sm" style="padding:6px 12px;font-size:0.8rem;">
+              <button type="button" onclick="downloadAsset('FC_인력관리_WFM_개선안_상세_5p.pdf', 'FC_인력관리_WFM_개선안_상세_5p.pdf')" class="btn btn--outline btn--sm" style="padding:6px 12px;font-size:0.8rem;">
                 ⬇ PDF 다운로드
-              </a>
+              </button>
             </div>
           </div>
         </div>
@@ -2868,18 +2880,19 @@
       {
         id: 'proj_fresh_pilot_report',
         title: '신선식품 발주정책 과일·채소 우선 파일럿 제안보고서',
-        category: 'FOOD_NUTRITION',
-        categoryLabel: 'Food & Nutrition',
+        category: 'AI_SMART_WORK',
+        categoryLabel: 'AI Smart Work',
         year: 2026,
         date: '2026.12',
-        summary: '과일·채소 카테고리를 중심으로 한 신선식품 발주정책 개선 및 파일럿 운영 전략을 담은 제안보고서(DOCX)입니다. 3D 이북 리더에서 바로 열람하거나 원본 문서를 다운로드할 수 있습니다.',
+        summary: '과일·채소 카테고리를 중심으로 한 신선식품 발주정책 개선 및 파일럿 운영 전략을 담은 제안보고서(DOCX)입니다. AI스마트워크 기말과제 페이지 및 3D 이북 리더에서 바로 열람·다운로드할 수 있습니다.',
         objective: '신선식품 폐기율 최소화 및 재고 회전율 극대화를 위한 과일·채소 우선 발주 파일럿 정책 수립',
-        tags: ['신선식품', '발주정책', '과일채소', '파일럿', '제안보고서', '신규'],
+        tags: ['AI 스마트워크', '신선식품', '발주정책', '과일채소', '제안보고서', '신규'],
         tools: ['Microsoft Word (DOCX)', '3D E-Book Reader', 'SCM Policy'],
         hasImage: false,
         featured: true,
         ebookLink: 'ebook-reader.html?file=신선식품_발주정책_과일채소_우선_파일럿_제안보고서.docx',
         downloadUrl: '신선식품_발주정책_과일채소_우선_파일럿_제안보고서.docx',
+        finalProjectLink: 'AI스마트워크_기말과제.html',
       },
       {
         id: 'proj_coupang_freshpilot',
@@ -2897,6 +2910,7 @@
         videoType: 'mp4',
         videoSrc: 'fresh_pilot_90s.mp4',
         detailLink: '쿠팡_freshpilot.html',
+        finalProjectLink: 'AI스마트워크_기말과제.html',
       },
       {
         id: 'proj_wfm',
@@ -3202,7 +3216,8 @@
             <a href="${p.ebookLink}" class="btn btn--primary btn--sm" target="_blank" style="padding:7px 16px;font-size:0.82rem;">
               📖 3D 이북 리더로 열기
             </a>
-            ${p.downloadUrl ? `<a href="${p.downloadUrl}" download class="btn btn--outline btn--sm" style="padding:7px 14px;font-size:0.82rem;">⬇ ${p.downloadUrl.toLowerCase().endsWith('.docx') ? 'DOCX' : 'PDF'} 다운로드</a>` : ''}
+            ${p.downloadUrl ? `<button type="button" onclick="downloadAsset('${p.downloadUrl}', '${p.downloadUrl}')" class="btn btn--outline btn--sm" style="padding:7px 14px;font-size:0.82rem;">⬇ ${p.downloadUrl.toLowerCase().endsWith('.docx') ? 'DOCX' : 'PDF'} 다운로드</button>` : ''}
+            ${p.finalProjectLink ? `<a href="${p.finalProjectLink}" class="btn btn--secondary btn--sm" style="padding:7px 14px;font-size:0.82rem;">🎓 AI스마트워크 기말과제로 이동 →</a>` : ''}
           </div>
         </div>
       ` : '';
@@ -3327,6 +3342,29 @@
       const btn = document.getElementById(btnId);
       if (!v || !btn) return;
       btn.textContent = v.muted ? '🔊 소리 켜기' : '🔇 소리 끄기';
+    }
+
+    async function downloadAsset(url, filename) {
+      try {
+        const res = await fetch(encodeURI(url));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename || url.split('/').pop();
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+      } catch (e) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.setAttribute('download', filename || url.split('/').pop());
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
     }
 
     /* ================================================

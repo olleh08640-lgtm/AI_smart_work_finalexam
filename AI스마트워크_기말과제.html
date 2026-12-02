@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 스마트워크 기말과제 | FOOD &amp; AI LAB · Hyeong Nam Kim</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #183B56;
+      --secondary: #54836A;
+      --base: #F3F1E8;
+      --white: #FFFFFF;
+      --text-main: #2C2C2C;
+      --text-muted: #5A6370;
+      --border: rgba(24, 59, 86, 0.12);
+      --shadow-md: 0 10px 30px rgba(24, 59, 86, 0.08);
+      --shadow-lg: 0 20px 50px rgba(24, 59, 86, 0.14);
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background: var(--base);
+      color: var(--text-main);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(243, 241, 232, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+    }
+    .logo-main {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+    }
+    .logo-sub {
+      font-size: 0.7rem;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #FFF;
+    }
+    .btn-primary:hover { background: #102a3f; transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--secondary);
+      color: #FFF;
+    }
+    .btn-secondary:hover { background: #416954; transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-outline:hover { background: var(--primary); color: #FFF; }
+    .btn-gold {
+      background: #D4AF37;
+      color: #183B56;
+      font-weight: 700;
+    }
+    .btn-gold:hover { background: #c19b26; transform: translateY(-1px); }
+
+    main {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 48px 24px 110px;
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, #183B56 0%, #254F70 100%);
+      color: #FFF;
+      border-radius: var(--radius-lg);
+      padding: 40px 36px;
+      margin-bottom: 36px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.22);
+      color: #F7E7CE;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+    .hero-banner h1 {
+      font-family: 'Playfair Display', 'Noto Sans KR', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+      margin-bottom: 10px;
+    }
+    .hero-banner p {
+      color: rgba(243, 241, 232, 0.88);
+      max-width: 720px;
+      font-size: 0.96rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+    @media (max-width: 880px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-head {
+      padding: 20px 26px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #FAFAF6;
+    }
+    .card-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #FFF;
+    }
+    .card-body {
+      padding: 26px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card-title {
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.4;
+    }
+    .card-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+    .highlight-box {
+      background: #F6F8F9;
+      border-left: 4px solid var(--secondary);
+      padding: 14px 16px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.86rem;
+      color: var(--primary);
+    }
+    .highlight-box ul {
+      margin: 6px 0 0 18px;
+      color: var(--text-muted);
+    }
+    .video-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0F172A;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+    .card-actions {
+      margin-top: auto;
+      padding-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-main">FOOD &amp; AI LAB</span>
+        <span class="logo-sub">AI 스마트워크 기말과제 · Hyeong Nam Kim</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-outline">← 메인 홈페이지로</a>
+        <a href="ebook-reader.html" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">📖 3D Ebook Reader</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-banner">
+      <span class="hero-badge">🎓 AI SMART WORK · FINAL PROJECT</span>
+      <h1>AI 스마트워크 기말과제 아카이브</h1>
+      <p>
+        신선식품 발주정책 개선 제안보고서(DOCX)와 쿠팡 FreshPilot 90초 소개 영상 및 인터랙티브 웹 쇼케이스를 한곳에서 확인하실 수 있습니다.
+      </p>
+    </section>
+
+    <div class="grid-2">
+      <!-- 1. 신선식품 발주정책 제안보고서 -->
+      <article class="card">
+        <div class="card-head">
+          <span class="card-tag" style="background:var(--secondary);">📝 제안보고서 · DOCX</span>
+          <span style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">2026.12</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">신선식품 발주정책 과일·채소 우선 파일럿 제안보고서</h2>
+          <p class="card-desc">
+            과일·채소 카테고리를 중심으로 한 신선식품 발주정책 개선 및 파일럿 운영 전략을 정리한 최종 제안보고서입니다. 3D 이북 리더에서 바로 열람하거나 원본 DOCX 파일을 다운로드할 수 있습니다.
+          </p>
+          <div class="highlight-box">
+            <strong>주요 포함 내용</strong>
+            <ul>
+              <li>과일·채소 우선 발주 파일럿 선정 배경 및 목표</li>
+              <li>신선도 유지·폐기율 절감을 위한 발주 정책 개선안</li>
+              <li>파일럿 운영 지표(KPI) 및 단계별 실행 로드맵</li>
+            </ul>
+          </div>
+          <div class="card-actions">
+            <a href="ebook-reader.html?file=신선식품_발주정책_과일채소_우선_파일럿_제안보고서.docx" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              📖 3D 이북 리더로 열기
+            </a>
+            <button type="button" onclick="downloadAsset('신선식품_발주정책_과일채소_우선_파일럿_제안보고서.docx', '신선식품_발주정책_과일채소_우선_파일럿_제안보고서.docx')" class="btn btn-outline">
+              ⬇ 보고서 (DOCX) 다운로드
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. 쿠팡 FreshPilot -->
+      <article class="card">
+        <div class="card-head">
+          <span class="card-tag" style="background:#183B56;">🎬 영상 &amp; 인터랙티브 웹</span>
+          <span style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">FreshPilot 90s</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">쿠팡 FreshPilot 프로젝트 (영상 &amp; 상세 웹페이지)</h2>
+          <p class="card-desc">
+            쿠팡 FreshPilot의 핵심 아이디어와 신선식품 물류 혁신 시나리오를 담은 90초 영상과 전용 인터랙티브 웹페이지입니다.
+          </p>
+          <div class="video-box">
+            <video id="final-freshpilot-video" autoplay muted loop playsinline controls
+              src="fresh_pilot_90s.mp4"
+              onvolumechange="syncMuteBtn('final-freshpilot-video','final-mute-btn')"
+              style="width:100%;height:100%;object-fit:cover;display:block;"></video>
+          </div>
+          <div class="card-actions">
+            <button type="button" id="final-mute-btn" onclick="toggleVideoMute('final-freshpilot-video','final-mute-btn')" class="btn btn-outline">
+              🔊 소리 켜기
+            </button>
+            <a href="쿠팡_freshpilot.html" target="_blank" rel="noopener noreferrer" class="btn btn-gold">
+              자세히 보기 (쿠팡_freshpilot.html) →
+            </a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Global Background Music Player -->
+  <div id="global-bgm-bar" style="position:fixed;bottom:20px;left:20px;z-index:1500;background:rgba(24,59,86,0.92);backdrop-filter:blur(10px);color:#FFF;padding:10px 14px;border-radius:16px;box-shadow:0 10px 30px rgba(24,59,86,0.28);border:1px solid rgba(255,255,255,0.18);display:flex;flex-direction:column;gap:6px;max-width:310px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:0.75rem;font-weight:600;letter-spacing:0.03em;color:#F3F1E8;">
+      <span>🎵 BGM · Classics Disco</span>
+      <button type="button" onclick="const b=document.getElementById('global-bgm-audio');b.style.display=b.style.display==='none'?'block':'none';this.textContent=b.style.display==='none'?'펼치기':'접기';" style="background:rgba(255,255,255,0.14);border:none;color:#FFF;font-size:0.68rem;padding:2px 8px;border-radius:999px;cursor:pointer;">접기</button>
+    </div>
+    <audio id="global-bgm-audio" controls loop src="Classics_Disco_128k.mp3" style="height:34px;width:270px;max-width:100%;border-radius:8px;"></audio>
+  </div>
+
+  <script>
+    function toggleVideoMute(videoId, btnId) {
+      const v = document.getElementById(videoId);
+      if (!v) return;
+      v.muted = !v.muted;
+      if (!v.muted && v.paused) v.play().catch(() => {});
+      syncMuteBtn(videoId, btnId);
+    }
+
+    function syncMuteBtn(videoId, btnId) {
+      const v = document.getElementById(videoId);
+      const btn = document.getElementById(btnId);
+      if (!v || !btn) return;
+      btn.textContent = v.muted ? '🔊 소리 켜기' : '🔇 소리 끄기';
+    }
+
+    async function downloadAsset(url, filename) {
+      try {
+        const res = await fetch(encodeURI(url));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename || url.split('/').pop();
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+      } catch (e) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.setAttribute('download', filename || url.split('/').pop());
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    }
+  </script>
+</body>
+</html>
