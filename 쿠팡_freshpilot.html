@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수요 예측의 불확실성을 줄이는 신선식품 발주 파일럿</title>
+<style>
+  :root { --ink:#26323F; --sub:#5E6E7E; --line:#D9E1EA; --bg:#FFF9EC; --panel:#FFFFFF; --soft:#F4F7FB; --accent:#3E7BD8; --accent-ink:#FFFFFF; --focus:#F6C945; --subs-bg:#26323F; --subs-ink:#FFFFFF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Pretendard","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif; }
+  .player { width: 100%; max-width: 1280px; margin: 0 auto; }
+  .stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; overflow: hidden; border-radius: 12px 12px 0 0; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .bigplay { position: absolute; inset: 0; margin: auto; width: 84px; height: 84px; border-radius: 50%; border: 0; background: rgba(38,50,63,.82); color: #fff; font-size: 34px; cursor: pointer; }
+  .bigplay[hidden] { display: none; }
+
+  .caption { display: flex; gap: 12px; align-items: baseline; min-height: 3.4em; padding: 10px 14px; background: var(--panel); border-top: 1px solid var(--line); font-size: clamp(14px, 1.7vw, 18px); line-height: 1.45; }
+  .caption .no { flex: none; font-weight: 800; color: var(--accent); }
+  .caption .t { flex: none; font-weight: 800; }
+  .caption .d { color: var(--sub); }
+
+  .scenes { display: flex; gap: 8px; padding: 10px 14px; background: var(--panel); border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: thin; }
+  .scenes .label { flex: none; align-self: center; font-size: 13px; font-weight: 800; color: var(--sub); margin-right: 2px; }
+  .scenes button { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 8px; border: 1px solid var(--line); border-radius: 22px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .scenes button .n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--soft); font-size: 13px; font-weight: 800; }
+  .scenes button[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .scenes button[aria-current="true"] .n { background: rgba(255,255,255,.25); color: #fff; }
+
+  .controls { background: var(--panel); border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; padding: 10px 14px 14px; display: grid; gap: 10px; }
+  .subs { min-height: 3.2em; display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 10px; background: var(--subs-bg); color: var(--subs-ink); text-align: center; line-height: 1.55; font-weight: 700; word-break: keep-all; }
+  .subs[hidden] { display: none; }
+  .subs.empty { opacity: .45; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  .controls button { min-width: 44px; height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .controls button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .time { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--sub); min-width: 7.5em; }
+  #seek { flex: 1 1 220px; min-width: 140px; accent-color: var(--accent); }
+  #vol { width: 90px; accent-color: var(--accent); }
+  .grow { flex: 1 1 0; }
+  fieldset.size { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; }
+  fieldset.size legend { float: left; padding: 0; margin-right: 8px; font-size: 13px; font-weight: 800; color: var(--sub); line-height: 44px; }
+  fieldset.size button { min-width: 52px; }
+  @media (max-width: 560px) { #vol { width: 70px; } .caption { flex-wrap: wrap; gap: 2px 8px; } fieldset.size legend { float: none; display: block; line-height: 1.2; width: 100%; } fieldset.size { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<div class="player" id="player" role="region" aria-label="신선식품 발주 파일럿 모션그래픽 플레이어">
+  <div class="stage">
+    <canvas id="c" width="1920" height="1080" role="img" aria-label="신선식품 발주 파일럿 모션그래픽 화면"></canvas>
+    <button class="bigplay" id="bigplay" aria-label="재생">▶</button>
+  </div>
+  <div class="caption" aria-live="polite"><span class="no" id="capNo"></span><span class="t" id="capT"></span><span class="d" id="capD"></span></div>
+  <nav class="scenes" id="scenes" aria-label="장면 이동"><span class="label">장면 이동</span></nav>
+  <div class="controls">
+    <div class="subs" id="subs" role="region" aria-label="음성 해설 자막" hidden></div>
+    <div class="row">
+      <button class="primary" id="play" aria-label="재생">▶ 재생</button>
+      <button id="back" aria-label="10초 뒤로 이동">⟲ 10초</button>
+      <button id="fwd" aria-label="10초 앞으로 이동">10초 ⟳</button>
+      <span class="time" id="time" aria-label="현재 시간 / 전체 시간">0:00 / 1:30</span>
+      <input type="range" id="seek" min="0" max="90" step="0.05" value="0" aria-label="재생 위치">
+    </div>
+    <div class="row">
+      <button id="voice" aria-pressed="true" aria-label="음성 해설 끄기">🗣 음성 해설 켜짐</button>
+      <fieldset class="size" id="size"><legend>자막 글자 크기</legend>
+        <button type="button" data-pt="9" aria-pressed="false">작게 9pt</button>
+        <button type="button" data-pt="13" aria-pressed="true">보통 13pt</button>
+        <button type="button" data-pt="18" aria-pressed="false">크게 18pt</button>
+      </fieldset>
+      <span class="grow"></span>
+      <button id="mute" aria-label="소리 전체 음소거">🔊</button>
+      <input type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="음량">
+    </div>
+  </div>
+  <audio id="aBed" src="audio_bed.mp3" preload="auto"></audio>
+  <audio id="aVoice" src="audio_voice.mp3" preload="auto"></audio>
+</div>
+<script src="anim.js"></script>
+<script>
+(function () {
+  const A = window.Anim, DUR = A.DUR;
+  const $ = id => document.getElementById(id);
+  const cv = $('c'), ctx = cv.getContext('2d'), bed = $('aBed'), voice = $('aVoice');
+  let t = 0, playing = false, last = 0, hasAudio = true, voiceOn = true, allMuted = false, sizePt = 13, curScene = -1, curSub = -2;
+  const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  bed.addEventListener('error', () => { hasAudio = false; });
+
+  /* scene buttons */
+  const nav = $('scenes');
+  const jumpTo = i => (i === 0 ? 0 : A.SCENES[i].t0 + 0.5);
+  A.SCENES.forEach((s, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i;
+    b.innerHTML = '<span class="n">' + (i + 1) + '</span>' + s.label;
+    b.setAttribute('aria-label', '장면 ' + (i + 1) + ' ' + s.label + '으로 이동');
+    b.onclick = () => seek(jumpTo(i));
+    nav.appendChild(b);
+  });
+  function sceneAt(x) { let k = 0; A.SCENES.forEach((s, i) => { if (x >= s.t0) k = i; }); return k; }
+  function subAt(x) { for (let i = 0; i < A.SUBS.length; i++) if (x >= A.SUBS[i][0] && x < A.SUBS[i][1] + 0.25) return i; return -1; }
+
+  function applyMute() { bed.muted = allMuted; voice.muted = allMuted || !voiceOn; }
+  function renderSubs() {
+    const el = $('subs'); el.hidden = voiceOn; el.style.fontSize = sizePt + 'pt';
+    if (voiceOn) return;
+    const k = subAt(t); el.classList.toggle('empty', k < 0);
+    el.textContent = k >= 0 ? A.SUBS[k][2] : '…';
+  }
+  function paint() {
+    A.draw(ctx, t, 1);
+    const i = sceneAt(t), s = A.SCENES[i];
+    if (i !== curScene) {
+      curScene = i;
+      $('capNo').textContent = '장면 ' + (i + 1) + '/' + A.SCENES.length; $('capT').textContent = s.label; $('capD').textContent = s.desc;
+      nav.querySelectorAll('button').forEach((b, j) => { if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      const cur = nav.querySelector('[aria-current]'); if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: cur.offsetLeft - 80, behavior: 'smooth' });
+    }
+    const k = subAt(t); if (k !== curSub) { curSub = k; renderSubs(); }
+    $('time').textContent = fmt(t) + ' / ' + fmt(DUR); $('seek').value = t;
+    $('seek').setAttribute('aria-valuetext', fmt(t) + ' / ' + fmt(DUR));
+  }
+  function setPlaying(v) {
+    playing = v; $('play').textContent = v ? '❚❚ 일시정지' : '▶ 재생'; $('play').setAttribute('aria-label', v ? '일시정지' : '재생');
+    $('bigplay').hidden = v || (t > 0.05 && t < DUR - 0.05);
+    if (hasAudio) {
+      if (v) { bed.currentTime = t; voice.currentTime = t; Promise.all([bed.play(), voice.play()]).catch(() => { hasAudio = false; }); }
+      else { bed.pause(); voice.pause(); }
+    }
+    last = performance.now();
+  }
+  function seek(x) { t = Math.min(DUR, Math.max(0, x)); if (hasAudio) { bed.currentTime = t; voice.currentTime = t; } curSub = -2; paint(); }
+  function loop(now) {
+    if (playing) {
+      if (hasAudio && !bed.paused && bed.readyState >= 2) {
+        t = bed.currentTime;
+        if (Math.abs(voice.currentTime - t) > 0.15) voice.currentTime = t;      // keep narration locked to the bed
+      } else t += (now - last) / 1000;
+      last = now;
+      if (t >= DUR) { t = DUR; setPlaying(false); }
+      paint();
+    }
+    requestAnimationFrame(loop);
+  }
+  function setVoice(on) {
+    voiceOn = on; applyMute(); curSub = -2;
+    const b = $('voice'); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '🗣 음성 해설 켜짐' : '🔇 음성 해설 꺼짐 · 자막 보기';
+    b.setAttribute('aria-label', on ? '음성 해설 끄기' : '음성 해설 켜기'); store.set('pilot.voice', on ? '1' : '0'); paint();
+  }
+  function setSize(pt) {
+    sizePt = pt; $('size').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.pt === pt)));
+    store.set('pilot.size', String(pt)); curSub = -2; paint();
+  }
+
+  $('play').onclick = $('bigplay').onclick = () => { if (!playing && t >= DUR - 0.05) seek(0); setPlaying(!playing); };
+  $('back').onclick = () => seek(t - 10);
+  $('fwd').onclick = () => seek(t + 10);
+  $('seek').oninput = e => seek(+e.target.value);
+  $('vol').oninput = e => { bed.volume = voice.volume = +e.target.value; allMuted = bed.volume === 0; applyMute(); $('mute').textContent = allMuted ? '🔇' : '🔊'; };
+  $('mute').onclick = () => { allMuted = !allMuted; applyMute(); $('mute').textContent = allMuted ? '🔇' : '🔊'; $('mute').setAttribute('aria-label', allMuted ? '음소거 해제' : '소리 전체 음소거'); };
+  $('voice').onclick = () => setVoice(!voiceOn);
+  $('size').addEventListener('click', e => { const b = e.target.closest('button[data-pt]'); if (b) setSize(+b.dataset.pt); });
+  $('player').addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' && e.target.type === 'range') return;
+    if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('play').click(); }
+    else if (e.key === 'ArrowLeft') seek(t - 10); else if (e.key === 'ArrowRight') seek(t + 10);
+    else if (e.key === 'm' || e.key === 'M') $('mute').click();
+    else if (e.key === 'v' || e.key === 'V') $('voice').click();
+    else if (/^[1-9]$/.test(e.key) && e.target.tagName !== 'INPUT') seek(jumpTo(+e.key - 1));
+  });
+
+  const q = new URLSearchParams(location.search);
+  if (store.get('pilot.size')) sizePt = [9, 13, 18].includes(+store.get('pilot.size')) ? +store.get('pilot.size') : 13;
+  if (store.get('pilot.voice') === '0') voiceOn = false;
+  if (q.get('voice') === '0') voiceOn = false;
+  if (q.get('t')) t = +q.get('t') || 0;
+  setSize(sizePt); setVoice(voiceOn);
+  if (q.get('autoplay') === '1') { allMuted = true; applyMute(); $('mute').textContent = '🔇'; setPlaying(true); }
+  document.fonts.ready.then(paint); paint(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -5,11 +5,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="FOOD &amp; AI LAB — 김형남의 식품영양학 & AI 융합 학술·프로젝트 포트폴리오" />
-  <meta property="og:title" content="FOOD &amp; AI LAB | Hyungnam Kim" />
+  <meta property="og:title" content="FOOD &amp; AI LAB | Hyeong Nam Kim" />
   <meta property="og:description" content="Explore. Research. Innovate. 식품영양학과 AI의 융합을 탐구하는 개인 학술·프로젝트 포트폴리오" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://aismartwork20213514.netlify.app" />
-  <title>FOOD &amp; AI LAB | Hyungnam Kim</title>
+  <title>FOOD &amp; AI LAB | Hyeong Nam Kim</title>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -403,10 +403,11 @@
 
     .hero-inner {
       display: grid;
-      grid-template-columns: 1fr 420px;
-      gap: 64px;
+      grid-template-columns: 1fr 480px;
+      gap: 56px;
       align-items: center;
       width: 100%;
+      padding: 40px 0;
     }
 
     .hero-tagline {
@@ -431,7 +432,7 @@
 
     .hero-title {
       font-family: var(--font-heading);
-      font-size: clamp(2.6rem, 5.5vw, 4.4rem);
+      font-size: clamp(2.6rem, 5.2vw, 4.3rem);
       color: var(--primary);
       line-height: 1.12;
       margin-bottom: 24px;
@@ -446,13 +447,13 @@
       font-size: 1.2rem;
       font-weight: 600;
       color: var(--primary);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .hero-desc {
       font-size: 1rem;
       color: var(--text-muted);
-      max-width: 520px;
+      max-width: 540px;
       margin-bottom: 36px;
       line-height: 1.8;
     }
@@ -461,6 +462,65 @@
       display: flex;
       gap: 16px;
       flex-wrap: wrap;
+    }
+
+    /* Hero MP4 Video Showcase */
+    .hero-video-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .hero-video-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 54px rgba(24, 59, 86, 0.16);
+    }
+
+    .hero-video-header {
+      padding: 12px 18px;
+      background: linear-gradient(135deg, #183B56, #254F70);
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0F172A;
+      overflow: hidden;
+    }
+
+    .hero-video-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.85);
+      background: radial-gradient(circle at center, #1E293B 0%, #0F172A 100%);
+    }
+
+    .hero-video-footer {
+      padding: 14px 18px;
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid var(--border);
     }
 
     /* Hero Photo */
@@ -769,10 +829,8 @@
     }
 
     .about-profile-grid {
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 60px;
-      align-items: start;
+      display: block;
+      max-width: 860px;
       margin-bottom: 80px;
     }
 
@@ -1905,7 +1963,7 @@
               <h1 class="hero-title" id="hero-title">
                 Explore.<br><em>Research.</em><br>Innovate.
               </h1>
-              <p class="hero-name">김형남 · Hyungnam Kim</p>
+              <p class="hero-name">김형남 · Hyeong Nam Kim</p>
               <p class="hero-desc">
                 영양학적 지식과 과학적 탐구를 바탕으로 새로운 가치를 만들어갑니다.<br>
                 식품영양학과 인공지능의 융합을 통해 혁신적인 연구를 추구합니다.
@@ -1920,15 +1978,49 @@
               </div>
             </div>
 
-            <div class="hero-photo-wrap reveal" style="transition-delay:0.15s">
-              <div class="hero-photo-frame">
-                <img src="KakaoTalk_20260415_110413968_01.jpg" alt="김형남 프로필 사진"
-                  onerror="this.parentElement.innerHTML='<div class=\'hero-photo-placeholder\'><div style=\'font-size:4rem;opacity:0.4\'>👤</div><div style=\'font-family:var(--font-heading);font-size:1.6rem;font-weight:700;color:rgba(255,255,255,0.85)\'>김형남</div><div style=\'font-size:0.85rem;opacity:0.55;letter-spacing:0.06em\'>Hyungnam Kim</div></div>'" />
+            <!-- Hero MP4 Video Showcase (visible behind initial popup) -->
+            <div class="hero-video-card reveal" style="transition-delay:0.15s">
+              <div class="hero-video-header">
+                <span>🎬 FEATURED VIDEO · FreshPilot</span>
+                <span style="background:rgba(212,175,55,0.25);color:#F7E7CE;padding:2px 8px;border-radius:999px;font-size:0.68rem;">MP4</span>
               </div>
-              <div class="hero-photo-deco" aria-hidden="true"></div>
-              <div class="hero-stat-cards" aria-hidden="true">
-                <div class="hero-stat"><span class="hero-stat-icon">🎓</span> 한림대학교 식품영양학과</div>
-                <div class="hero-stat"><span class="hero-stat-icon">🤖</span> AI × Nutrition Research</div>
+              <div class="hero-video-frame">
+                <video id="hero-mp4-video" controls autoplay muted loop playsinline
+                  src="fresh_pilot_90s.mp4"
+                  style="width:100%;height:100%;object-fit:cover;display:block;"
+                  onloadeddata="document.getElementById('hero-video-placeholder').style.display='none'"
+                  onvolumechange="syncMuteBtn('hero-mp4-video','hero-mp4-mute-btn')"
+                  onerror="document.getElementById('hero-video-placeholder').style.display='flex'">
+                </video>
+                <div class="hero-video-placeholder" id="hero-video-placeholder" style="display:none;">
+                  <div style="font-size:2.4rem;">🎥</div>
+                  <div style="font-size:0.9rem;font-weight:700;">MP4 영상 공간 (fresh_pilot_90s.mp4)</div>
+                  <input type="file" id="hero-mp4-upload" accept="video/mp4,video/*" style="display:none;" onchange="loadHeroMp4Preview(event)" />
+                  <button type="button" class="btn btn--outline btn--sm" onclick="document.getElementById('hero-mp4-upload').click()"
+                    style="color:#FFF;border-color:rgba(255,255,255,0.35);font-size:0.75rem;padding:5px 12px;margin-top:4px;">
+                    📁 MP4 파일 선택하기
+                  </button>
+                </div>
+              </div>
+              <div class="hero-video-footer" style="flex-wrap:wrap;">
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:0.86rem;font-weight:700;color:var(--primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    쿠팡 FreshPilot · 90초 소개 영상
+                  </div>
+                  <div style="font-size:0.73rem;color:var(--text-muted);">
+                    자세히 보기를 누르면 상세 페이지로 이동합니다
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                  <button type="button" id="hero-mp4-mute-btn" onclick="toggleVideoMute('hero-mp4-video','hero-mp4-mute-btn')"
+                    class="btn btn--outline btn--sm" style="padding:7px 11px;font-size:0.78rem;white-space:nowrap;">
+                    🔊 소리 켜기
+                  </button>
+                  <a id="hero-video-detail-link" href="쿠팡_freshpilot.html" target="_blank" rel="noopener noreferrer"
+                    class="btn btn--primary btn--sm" style="padding:7px 14px;font-size:0.8rem;white-space:nowrap;">
+                    자세히 보기 →
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -2107,17 +2199,10 @@
       <section class="section" aria-labelledby="about-name">
         <div class="container">
           <div class="about-profile-grid">
-            <div class="about-photo-wrap reveal">
-              <div class="about-photo-frame">
-                <img src="KakaoTalk_20260415_110413968_01.jpg" alt="김형남 프로필 사진"
-                  onerror="this.parentElement.outerHTML='<div class=\'about-photo-placeholder\'><div class=\'about-photo-placeholder-icon\'>👤</div><div class=\'about-photo-placeholder-name\'>김형남</div><div class=\'about-photo-placeholder-sub\'>Hyungnam Kim</div></div>'" />
-              </div>
-            </div>
-
             <div class="about-info reveal" style="transition-delay:0.1s">
               <span class="section-label">Profile</span>
               <h1 class="about-info-name" id="about-name">김형남</h1>
-              <p class="about-info-name-en">Hyungnam Kim</p>
+              <p class="about-info-name-en">Hyeong Nam Kim</p>
               <p class="about-info-major">🏫 한림대학교 식품영양학과 · 경영학과 복수전공</p>
               <p class="about-info-desc">
                 식품영양학을 기반으로 인공지능 기술을 융합하여 혁신적인 연구를 탐구하는 학생입니다.
@@ -2497,7 +2582,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 FOOD &amp; AI LAB · 김형남 (Hyungnam Kim). All rights reserved.</span>
+        <span>© 2026 FOOD &amp; AI LAB · 김형남 (Hyeong Nam Kim). All rights reserved.</span>
         <span>Explore. Research. Innovate.</span>
       </div>
     </div>
@@ -2535,6 +2620,36 @@
       </div>
 
       <div style="padding:24px 28px;max-height:65vh;overflow-y:auto;display:flex;flex-direction:column;gap:16px;">
+
+        <!-- Featured Video: Coupang FreshPilot (90s MP4, muted initially) -->
+        <div class="notice-card" style="background:linear-gradient(135deg, #0F172A 0%, #183B56 100%);border:1px solid rgba(212,175,55,0.35);border-radius:14px;padding:18px;color:#FFFFFF;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge" style="background:#D4AF37;color:#183B56;font-size:0.7rem;padding:3px 9px;font-weight:800;">🎬 NEW VIDEO</span>
+              <h3 style="margin:0;font-size:1.05rem;color:#FFFFFF;font-weight:700;">쿠팡 FreshPilot 소개 영상 (90s)</h3>
+            </div>
+            <span style="font-size:0.74rem;color:rgba(243,241,232,0.75);">기본 무음 재생 · 원할 때 소리 켜기</span>
+          </div>
+          <div style="width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 8px 24px rgba(0,0,0,0.4);">
+            <video id="popup-freshpilot-video" autoplay muted loop playsinline controls
+              src="fresh_pilot_90s.mp4"
+              onvolumechange="syncMuteBtn('popup-freshpilot-video','popup-freshpilot-mute-btn')"
+              style="width:100%;height:100%;object-fit:cover;display:block;background:#000;"></video>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap;">
+            <button type="button" id="popup-freshpilot-mute-btn"
+              onclick="toggleVideoMute('popup-freshpilot-video','popup-freshpilot-mute-btn')"
+              class="btn btn--outline btn--sm"
+              style="color:#FFFFFF;border-color:rgba(255,255,255,0.4);padding:7px 14px;font-size:0.82rem;">
+              🔊 소리 켜기
+            </button>
+            <a href="쿠팡_freshpilot.html" target="_blank" rel="noopener noreferrer"
+              class="btn btn--primary btn--sm"
+              style="background:#D4AF37;border-color:#D4AF37;color:#183B56;font-weight:700;padding:7px 16px;font-size:0.82rem;">
+              자세히 보기 (FreshPilot) →
+            </a>
+          </div>
+        </div>
         
         <!-- Item 1: WFM PDF -->
         <div class="notice-card" style="background:#F8F9FA;border:1px solid #E2E8F0;border-radius:14px;padding:18px;display:flex;gap:18px;align-items:center;transition:all 0.2s ease;">
@@ -2655,6 +2770,15 @@
     </div>
   </div>
 
+  <!-- Global Background Music Player -->
+  <div id="global-bgm-bar" style="position:fixed;bottom:20px;left:20px;z-index:1500;background:rgba(24,59,86,0.92);backdrop-filter:blur(10px);color:#FFF;padding:10px 14px;border-radius:16px;box-shadow:0 10px 30px rgba(24,59,86,0.28);border:1px solid rgba(255,255,255,0.18);display:flex;flex-direction:column;gap:6px;max-width:310px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:0.75rem;font-weight:600;letter-spacing:0.03em;color:#F3F1E8;">
+      <span>🎵 BGM · Classics Disco</span>
+      <button type="button" onclick="const b=document.getElementById('global-bgm-audio');b.style.display=b.style.display==='none'?'block':'none';this.textContent=b.style.display==='none'?'펼치기':'접기';" style="background:rgba(255,255,255,0.14);border:none;color:#FFF;font-size:0.68rem;padding:2px 8px;border-radius:999px;cursor:pointer;">접기</button>
+    </div>
+    <audio id="global-bgm-audio" controls loop src="Classics_Disco_128k.mp3" style="height:34px;width:270px;max-width:100%;border-radius:8px;"></audio>
+  </div>
+
   <!-- Back to Top -->
   <button id="back-to-top" onclick="scrollToTop()" aria-label="맨 위로 이동">↑</button>
 
@@ -2713,6 +2837,23 @@
        PROJECT DATA
     ================================================ */
     const PROJECTS = [
+      {
+        id: 'proj_coupang_freshpilot',
+        title: '쿠팡 FreshPilot 소개 영상 & 인터랙티브 페이지',
+        category: 'VIDEO',
+        categoryLabel: '동영상 (Video)',
+        year: 2026,
+        date: '2026.12',
+        summary: '쿠팡 FreshPilot 프로젝트의 핵심 컨셉과 물류·신선식품 혁신을 90초 영상(fresh_pilot_90s.mp4)과 전용 웹페이지(쿠팡_freshpilot.html)로 정리한 결과물입니다.',
+        objective: '신선식품 운영 및 스마트 물류 프로세스 개선을 위한 FreshPilot 기획 및 영상·웹 쇼케이스 구현',
+        tags: ['쿠팡', 'FreshPilot', 'MP4', '동영상', '신규'],
+        tools: ['MP4 Video', 'HTML5', 'Web Showcase'],
+        hasImage: false,
+        featured: true,
+        videoType: 'mp4',
+        videoSrc: 'fresh_pilot_90s.mp4',
+        detailLink: '쿠팡_freshpilot.html',
+      },
       {
         id: 'proj_wfm',
         title: 'FC 인력관리 WFM 개선안 상세 (5P)',
@@ -3043,7 +3184,9 @@
         <div class="modal-section" style="background:#0F172A;padding:18px 20px;border-radius:12px;color:#FFF;margin-top:16px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
             <h4 style="margin:0;color:#F1F5F9;font-size:0.92rem;">📹 MP4 동영상 플레이어</h4>
-            <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${p.videoSrc ? `<button type="button" id="modal-mp4-mute-btn" onclick="toggleVideoMute('modal-mp4-player','modal-mp4-mute-btn')" class="btn btn--outline btn--sm" style="color:#FFF;border-color:rgba(255,255,255,0.4);font-size:0.8rem;padding:5px 12px;">🔊 소리 켜기</button>` : ''}
+              ${p.detailLink ? `<a href="${p.detailLink}" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm" style="background:#D4AF37;border-color:#D4AF37;color:#183B56;font-weight:700;font-size:0.8rem;padding:5px 12px;">자세히 보기 →</a>` : ''}
               <input type="file" id="modal-mp4-input" accept="video/mp4,video/*" style="display:none;" onchange="const f=this.files[0];if(f){const u=URL.createObjectURL(f);const v=document.getElementById('modal-mp4-player');v.src=u;v.play();}" />
               <button class="btn btn--outline btn--sm" onclick="document.getElementById('modal-mp4-input').click()" style="color:#FFF;border-color:rgba(255,255,255,0.4);font-size:0.8rem;padding:5px 12px;">
                 📁 내 MP4 파일 재생
@@ -3051,7 +3194,7 @@
             </div>
           </div>
           <div style="width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;">
-            <video id="modal-mp4-player" controls style="width:100%;height:100%;object-fit:contain;background:#000;" src="${p.videoSrc||''}"></video>
+            <video id="modal-mp4-player" controls ${p.videoSrc ? 'autoplay muted loop playsinline' : ''} onvolumechange="syncMuteBtn('modal-mp4-player','modal-mp4-mute-btn')" style="width:100%;height:100%;object-fit:contain;background:#000;" src="${p.videoSrc||''}"></video>
           </div>
         </div>
       ` : '');
@@ -3096,7 +3239,15 @@
       }
       setTimeout(() => {
         const el = document.getElementById('latestNoticeOverlay');
-        if (el) el.classList.add('open');
+        if (el) {
+          el.classList.add('open');
+          const v = document.getElementById('popup-freshpilot-video');
+          if (v) {
+            v.muted = true;
+            syncMuteBtn('popup-freshpilot-video', 'popup-freshpilot-mute-btn');
+            v.play().catch(() => {});
+          }
+        }
       }, 700);
     }
 
@@ -3107,8 +3258,31 @@
         endOfDay.setHours(23, 59, 59, 999);
         localStorage.setItem('hideLatestNoticeUntil', String(endOfDay.getTime()));
       }
+      const v = document.getElementById('popup-freshpilot-video');
+      if (v) {
+        v.pause();
+        v.muted = true;
+        syncMuteBtn('popup-freshpilot-video', 'popup-freshpilot-mute-btn');
+      }
       const el = document.getElementById('latestNoticeOverlay');
       if (el) el.classList.remove('open');
+    }
+
+    function toggleVideoMute(videoId, btnId) {
+      const v = document.getElementById(videoId);
+      if (!v) return;
+      v.muted = !v.muted;
+      if (!v.muted && v.paused) {
+        v.play().catch(() => {});
+      }
+      syncMuteBtn(videoId, btnId);
+    }
+
+    function syncMuteBtn(videoId, btnId) {
+      const v = document.getElementById(videoId);
+      const btn = document.getElementById(btnId);
+      if (!v || !btn) return;
+      btn.textContent = v.muted ? '🔊 소리 켜기' : '🔇 소리 끄기';
     }
 
     /* ================================================
@@ -3160,6 +3334,20 @@
       const url = URL.createObjectURL(file);
       const isMp4 = file.type.includes('mp4') || file.name.toLowerCase().endsWith('.mp4');
       openMotionPlayerModal(url, file.name, isMp4 ? 'mp4' : 'html5');
+      e.target.value = '';
+    }
+
+    function loadHeroMp4Preview(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const video = document.getElementById('hero-mp4-video');
+      const placeholder = document.getElementById('hero-video-placeholder');
+      if (video) {
+        video.src = url;
+        video.play().catch(() => {});
+      }
+      if (placeholder) placeholder.style.display = 'none';
       e.target.value = '';
     }
 

@@ -1402,6 +1402,42 @@ img{display:block;max-width:100%;}
               </select>
             </div>
           </div>
+
+          <!-- Ribbon / Obi Band Settings -->
+          <div style="background:var(--bg-tertiary);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:4px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;" onclick="const cb=document.getElementById('cover-has-ribbon');cb.checked=!cb.checked;CoverEditor.updatePreview();">
+              <span style="font-weight:600;font-size:0.85rem;color:var(--text-primary);display:flex;align-items:center;gap:6px;">
+                🎗️ '신규' 띠지 / 리본 표시
+              </span>
+              <input type="checkbox" id="cover-has-ribbon" onclick="event.stopPropagation();CoverEditor.updatePreview()" style="cursor:pointer;width:16px;height:16px;accent-color:var(--accent);" />
+            </div>
+            <div id="cover-ribbon-options" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);flex-direction:column;gap:8px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div>
+                  <label style="font-size:0.75rem;color:var(--text-secondary);display:block;margin-bottom:3px;">띠지 문구</label>
+                  <input type="text" id="cover-ribbon-text" class="form-input-sm" value="신규" placeholder="예: 신규, NEW, 추천" oninput="CoverEditor.updatePreview()" />
+                </div>
+                <div>
+                  <label style="font-size:0.75rem;color:var(--text-secondary);display:block;margin-bottom:3px;">띠지 스타일</label>
+                  <select id="cover-ribbon-style" class="form-select-sm" onchange="CoverEditor.updatePreview()">
+                    <option value="obi">가로 북 띠지 (Obi Band)</option>
+                    <option value="corner">우측 상단 대각 리본 (Ribbon)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label style="font-size:0.75rem;color:var(--text-secondary);display:block;margin-bottom:3px;">띠지 색상</label>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button type="button" style="width:20px;height:20px;border-radius:4px;background:#D32F2F;border:1px solid #fff;cursor:pointer;" title="크림슨 레드" onclick="CoverEditor.setRibbonColor('#D32F2F')"></button>
+                  <button type="button" style="width:20px;height:20px;border-radius:4px;background:#D4AF37;border:1px solid #fff;cursor:pointer;" title="클래식 골드" onclick="CoverEditor.setRibbonColor('#D4AF37')"></button>
+                  <button type="button" style="width:20px;height:20px;border-radius:4px;background:#2E7D32;border:1px solid #fff;cursor:pointer;" title="에메랄드 그린" onclick="CoverEditor.setRibbonColor('#2E7D32')"></button>
+                  <button type="button" style="width:20px;height:20px;border-radius:4px;background:#183B56;border:1px solid #fff;cursor:pointer;" title="딥 네이비" onclick="CoverEditor.setRibbonColor('#183B56')"></button>
+                  <span style="font-size:0.72rem;color:var(--text-muted);margin-left:4px;">직접선택:</span>
+                  <input type="color" id="cover-ribbon-color" value="#D32F2F" onchange="CoverEditor.setRibbonColor(this.value)" style="cursor:pointer;border:none;background:none;width:24px;height:22px;" />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Image Upload Mode Settings -->
@@ -1431,6 +1467,15 @@ img{display:block;max-width:100%;}
 
 <!-- Toast container -->
 <div class="toast-wrap" id="toast-wrap"></div>
+
+<!-- Global Background Music Player -->
+<div id="global-bgm-bar" style="position:fixed;bottom:18px;left:18px;z-index:1500;background:rgba(24,59,86,0.92);backdrop-filter:blur(10px);color:#FFF;padding:9px 13px;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.16);display:flex;flex-direction:column;gap:5px;max-width:300px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:0.74rem;font-weight:600;color:#F3F1E8;">
+    <span>🎵 BGM · Classics Disco</span>
+    <button type="button" onclick="const b=document.getElementById('global-bgm-audio');b.style.display=b.style.display==='none'?'block':'none';this.textContent=b.style.display==='none'?'펼치기':'접기';" style="background:rgba(255,255,255,0.14);border:none;color:#FFF;font-size:0.66rem;padding:2px 8px;border-radius:999px;cursor:pointer;">접기</button>
+  </div>
+  <audio id="global-bgm-audio" controls loop src="Classics_Disco_128k.mp3" style="height:32px;width:260px;max-width:100%;border-radius:8px;"></audio>
+</div>
 
 
 <!-- ================================================================
@@ -1609,7 +1654,7 @@ window.CoverRenderer = {
 
     const title      = (opts.title || 'Untitled Document').trim();
     const subtitle   = (opts.subtitle || 'FOOD & AI LAB · ACADEMIC ARCHIVE').trim();
-    const author     = (opts.author || '김형남 · Hyungnam Kim').trim();
+    const author     = (opts.author || '김형남 · Hyeong Nam Kim').trim();
     const bgTheme    = opts.bgTheme || 'navy';
     const customBg   = opts.customBg || '#183B56';
     const accent     = opts.accent || '#D4AF37';
@@ -1748,11 +1793,13 @@ window.CoverRenderer = {
     });
 
     // Decorative Icon
-    ctx.font = `${Math.round(w * 0.05)}px serif`;
-    ctx.fillStyle = accent;
-    ctx.globalAlpha = 0.6;
-    ctx.fillText('❖', w/2, h * 0.70);
-    ctx.globalAlpha = 1.0;
+    if(!opts.hasRibbon || opts.ribbonStyle !== 'obi'){
+      ctx.font = `${Math.round(w * 0.05)}px serif`;
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = 0.6;
+      ctx.fillText('❖', w/2, h * 0.70);
+      ctx.globalAlpha = 1.0;
+    }
 
     // Author / Meta (Bottom)
     if(author){
@@ -1761,6 +1808,91 @@ window.CoverRenderer = {
       ctx.globalAlpha = 0.9;
       ctx.fillText(author, w/2, h * 0.82);
       ctx.globalAlpha = 1.0;
+    }
+
+    // 6. '신규' 띠지 / 리본 (Book Obi Band or Diagonal Ribbon)
+    if(opts.hasRibbon){
+      const ribbonText = (opts.ribbonText || '신규').trim();
+      const ribbonColor = opts.ribbonColor || '#D32F2F';
+      const ribbonStyle = opts.ribbonStyle || 'obi';
+
+      if(ribbonStyle === 'corner'){
+        // Diagonal corner ribbon at top-right
+        ctx.save();
+        const ribbonW = w * 0.38;
+        ctx.beginPath();
+        ctx.moveTo(w - ribbonW, 0);
+        ctx.lineTo(w, ribbonW);
+        ctx.lineTo(w, ribbonW + w * 0.09);
+        ctx.lineTo(w - ribbonW - w * 0.09, 0);
+        ctx.closePath();
+        ctx.fillStyle = ribbonColor;
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 3;
+        ctx.fill();
+
+        // Edge stitch
+        ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Text
+        ctx.shadowColor = 'transparent';
+        ctx.translate(w - ribbonW * 0.42, ribbonW * 0.42);
+        ctx.rotate(Math.PI / 4);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `bold ${Math.round(w * 0.04)}px 'Inter', 'Noto Sans KR', sans-serif`;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(ribbonText, 0, 0);
+        ctx.restore();
+      } else {
+        // Horizontal Book Obi Band (책 띠지) across lower-middle
+        const bandH = h * 0.135;
+        const bandY = h * 0.62;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.38)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
+        ctx.fillStyle = ribbonColor;
+        ctx.fillRect(0, bandY, w, bandH);
+
+        // Reset shadow
+        ctx.shadowColor = 'transparent';
+
+        // Gold / White Edge Lines
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = Math.max(1, w * 0.003);
+        ctx.beginPath();
+        ctx.moveTo(0, bandY + 4);
+        ctx.lineTo(w, bandY + 4);
+        ctx.moveTo(0, bandY + bandH - 4);
+        ctx.lineTo(w, bandY + bandH - 4);
+        ctx.stroke();
+
+        // Left spine shadow on band
+        const bandSpineGrad = ctx.createLinearGradient(0, 0, spineW, 0);
+        bandSpineGrad.addColorStop(0, 'rgba(0,0,0,0.5)');
+        bandSpineGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = bandSpineGrad;
+        ctx.fillRect(0, bandY, spineW, bandH);
+
+        // Text rendering
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const fontSize = Math.round(bandH * 0.38);
+        ctx.font = `800 ${fontSize}px 'Inter', 'Noto Sans KR', sans-serif`;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(`★  ${ribbonText}  ★`, w/2, bandY + bandH * 0.48);
+
+        ctx.font = `600 ${Math.round(fontSize * 0.48)}px 'Inter', 'Noto Sans KR', sans-serif`;
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.fillText('SPECIAL EDITION · FOOD & AI LAB', w/2, bandY + bandH * 0.80);
+
+        ctx.restore();
+      }
     }
   }
 };
@@ -1778,7 +1910,11 @@ window.CoverEditor = {
     customBg: '#183B56',
     accent: '#D4AF37',
     fontStyle: 'serif',
-    frameStyle: 'classic'
+    frameStyle: 'classic',
+    hasRibbon: false,
+    ribbonText: '신규',
+    ribbonStyle: 'obi',
+    ribbonColor: '#D32F2F'
   },
 
   async open(docId){
@@ -1809,6 +1945,16 @@ window.CoverEditor = {
     document.getElementById('cover-frame-style').value = this._settings.frameStyle;
     document.getElementById('cover-custom-bg').value = this._settings.customBg;
     document.getElementById('cover-custom-accent').value = this._settings.accent;
+
+    const ribbonCheck = document.getElementById('cover-has-ribbon');
+    if(ribbonCheck){
+      ribbonCheck.checked = !!this._settings.hasRibbon;
+      document.getElementById('cover-ribbon-text').value = this._settings.ribbonText || '신규';
+      document.getElementById('cover-ribbon-style').value = this._settings.ribbonStyle || 'obi';
+      document.getElementById('cover-ribbon-color').value = this._settings.ribbonColor || '#D32F2F';
+      const ribbonOpts = document.getElementById('cover-ribbon-options');
+      if(ribbonOpts) ribbonOpts.style.display = this._settings.hasRibbon ? 'flex' : 'none';
+    }
 
     this._renderPalettes();
     this.setMode(this._mode);
@@ -1886,6 +2032,13 @@ window.CoverEditor = {
     this.updatePreview();
   },
 
+  setRibbonColor(color){
+    this._settings.ribbonColor = color;
+    const inp = document.getElementById('cover-ribbon-color');
+    if(inp) inp.value = color;
+    this.updatePreview();
+  },
+
   handleImageUpload(e){
     const file = e.target.files[0];
     if(!file) return;
@@ -1909,6 +2062,16 @@ window.CoverEditor = {
       this._settings.author     = document.getElementById('cover-input-author').value;
       this._settings.fontStyle  = document.getElementById('cover-font-style').value;
       this._settings.frameStyle = document.getElementById('cover-frame-style').value;
+
+      const ribbonCheck = document.getElementById('cover-has-ribbon');
+      if(ribbonCheck){
+        this._settings.hasRibbon   = ribbonCheck.checked;
+        this._settings.ribbonText  = document.getElementById('cover-ribbon-text').value;
+        this._settings.ribbonStyle = document.getElementById('cover-ribbon-style').value;
+        this._settings.ribbonColor = document.getElementById('cover-ribbon-color').value;
+        const ribbonOpts = document.getElementById('cover-ribbon-options');
+        if(ribbonOpts) ribbonOpts.style.display = ribbonCheck.checked ? 'flex' : 'none';
+      }
 
       CoverRenderer.draw(canvas, this._settings);
     } else if(this._mode === 'image' && this._uploadedImage){
@@ -2150,11 +2313,16 @@ window.LibraryManager = {
            <div>${doc.name}</div>
          </div>`;
 
+    const ribbonBadge = (doc.customCover && doc.customCover.hasRibbon)
+      ? `<div style="position:absolute;top:8px;left:8px;background:${doc.customCover.ribbonColor||'#D32F2F'};color:#fff;font-size:0.65rem;font-weight:800;padding:2px 8px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,0.3);letter-spacing:0.5px;z-index:2;">${_esc(doc.customCover.ribbonText||'신규')}</div>`
+      : '';
+
     return `
       <div class="book-card" id="card-${doc.id}" onclick="AppController.openDocument('${doc.id}')">
         <div class="book-cover">
           <div class="book-spine"></div>
           ${coverHtml}
+          ${ribbonBadge}
           <div class="book-badge" style="background:${extColors[ext]||'#555'}">${ext}</div>
         </div>
         <div class="book-info">
@@ -2932,6 +3100,77 @@ window.AppController = {
     this._initDropZone();
     this._initFileInput();
     this._initKeyboard();
+
+    // Check query params for instant PDF loading (e.g. ?file=FC_인력관리_WFM_개선안_상세_5p.pdf)
+    const params = new URLSearchParams(window.location.search);
+    const fileParam = params.get('file');
+
+    const existingDocs = LibraryManager.getAll();
+    const wfmDoc = existingDocs.find(d => d.name.includes('FC_인력관리_WFM') || (fileParam && (d.name === fileParam || d.originalName === fileParam)));
+
+    if(fileParam){
+      if(wfmDoc){
+        await this.openDocument(wfmDoc.id);
+      } else {
+        await this.importFromUrl(fileParam, true);
+      }
+    } else if(existingDocs.length === 0){
+      // Pre-load default sample PDF with '신규' obi band so library is immediately rich
+      await this.importFromUrl('FC_인력관리_WFM_개선안_상세_5p.pdf', false);
+    }
+  },
+
+  async importFromUrl(url, autoOpen = true){
+    try {
+      const decodedUrl = decodeURIComponent(url);
+      const fileName = decodedUrl.split('/').pop().split('?')[0] || '문서.pdf';
+      
+      let doc = LibraryManager.getAll().find(d => d.name === fileName || d.originalName === fileName || d.name.includes('FC_인력관리_WFM'));
+      if(doc){
+        if(autoOpen) await this.openDocument(doc.id);
+        return doc;
+      }
+
+      Toast.show('📄 문서 불러오는 중...');
+      const res = await fetch(url);
+      if(!res.ok) throw new Error('파일을 가져올 수 없습니다 (' + res.status + ')');
+      const blob = await res.blob();
+      const file = new File([blob], fileName, { type: 'application/pdf' });
+
+      doc = await LibraryManager.addDocument(file);
+      if(doc){
+        // Setup initial custom cover with "신규" obi ribbon
+        doc.coverMode = 'custom';
+        doc.customCover = {
+          title: fileName.replace(/\.[^.]+$/, '').replace(/_/g, ' '),
+          subtitle: 'FOOD & AI LAB · ACADEMIC ARCHIVE',
+          author: '김형남 · 2026',
+          bgTheme: 'navy',
+          customBg: '#183B56',
+          accent: '#D4AF37',
+          fontStyle: 'serif',
+          frameStyle: 'classic',
+          hasRibbon: true,
+          ribbonText: '신규',
+          ribbonStyle: 'obi',
+          ribbonColor: '#D32F2F'
+        };
+        const c = document.createElement('canvas');
+        c.width = 440; c.height = 622;
+        CoverRenderer.draw(c, doc.customCover);
+        doc.coverDataUrl = c.toDataURL('image/jpeg', 0.85);
+        await StorageService.putDoc(doc);
+        LibraryManager.render();
+
+        if(autoOpen){
+          await this.openDocument(doc.id);
+        }
+        return doc;
+      }
+    } catch(err){
+      console.warn('URL PDF import failed:', err);
+    }
+    return null;
   },
 
   _initDropZone(){
