@@ -3364,9 +3364,14 @@ window.AppController = {
       } else {
         await this.importFromUrl(fileParam, true);
       }
-    } else if(existingDocs.length === 0){
-      // Pre-load default sample PDF with '신규' obi band so library is immediately rich
-      await this.importFromUrl('FC_인력관리_WFM_개선안_상세_5p.pdf', false);
+    } else {
+      // Pre-load default sample PDFs so library bookshelf has both reports attached
+      if(!existingDocs.some(d => d.name === 'FC_인력관리_WFM_개선안_상세_5p.pdf')){
+        await this.importFromUrl('FC_인력관리_WFM_개선안_상세_5p.pdf', false);
+      }
+      if(!LibraryManager.getAll().some(d => d.name === '신선식품_발주정책_파일럿_제안보고서_문제4_보강.pdf')){
+        await this.importFromUrl('신선식품_발주정책_파일럿_제안보고서_문제4_보강.pdf', false);
+      }
     }
   },
 
